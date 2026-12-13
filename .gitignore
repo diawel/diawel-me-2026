@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+# prepare.mjs が作るもの
+src/data/site.json
+public/img/
