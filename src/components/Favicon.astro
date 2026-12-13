@@ -1,0 +1,8 @@
+---
+// 静止画のfavicon。32pxで点の間隔6px・点5px。ライトとダークの両方を入れて、端末の設定で出し分ける
+import { markCells, LIGHT, DARK } from '../lib/dots.js'
+const rects = (L) => markCells(0, L).map((c) => `<rect x="${1 + c.i * 6}" y="${1 + c.j * 6}" width="5" height="5" fill="${c.color}"/>`).join('')
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><style>.d{display:none}@media(prefers-color-scheme:dark){.l{display:none}.d{display:inline}}</style><g class="l">${rects(LIGHT.holoL)}</g><g class="d">${rects(DARK.holoL)}</g></svg>`
+const href = `data:image/svg+xml,${encodeURIComponent(svg)}`
+---
+<link rel="icon" href={href} type="image/svg+xml" />

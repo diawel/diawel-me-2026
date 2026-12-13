@@ -1,0 +1,154 @@
+---
+import Base from '../../layouts/Base.astro'
+import site from '../../data/site.json'
+const filters = [
+  { key: 'tag', label: 'タグ', options: site.tags },
+  { key: 'status', label: '状態', options: site.statuses },
+]
+---
+<Base title="プロジェクト" description="記事・リポジトリ・3Dモデルを、作ったもの単位で束ねています。">
+<section class="head">
+  <div class="title-row">
+    <h1 class="title">プロジェクト</h1>
+    <p class="sub num" aria-live="polite" id="count">{site.projects.length}件</p>
+  </div>
+  <p>記事・リポジトリ・3Dモデルを、作ったもの単位で束ねています。</p>
+</section>
+
+<section class="list">
+  <!-- 絞り込みはJSが動くときだけ見せる。状態はURLの ?tag= と ?status= に持つ -->
+  <div class="filters" hidden>
+    {filters.map((f) => (
+      <div class="filter">
+        <p class="sub small">{f.label}</p>
+        <p class="chips" data-key={f.key}>
+          <span class="ind" aria-hidden="true"></span>
+          {['すべて', ...f.options].map((o) => <button class="chip" type="button" data-value={o} aria-pressed={o === 'すべて' ? 'true' : 'false'}><span class="sel">[{o}]</span></button>)}
+        </p>
+      </div>
+    ))}
+  </div>
+
+  <ul class="rows">
+    {site.projects.map((p) => (
+      <li class="item" data-tags={JSON.stringify(p.tags)} data-status={p.status}>
+        <a class="row" href={`/projects/${p.slug}`}>
+          <p class="date">{p.updatedLabel}</p>
+          <div class="row-text">
+            <h2 class="name"><span class="t">{p.title}</span></h2>
+            <p>{p.summary}</p>
+            <p class="sub small">{[p.status, p.tags.join(' / '), `${p.startedLabel}から`].filter(Boolean).join(' ・ ')}</p>
+          </div>
+        </a>
+      </li>
+    ))}
+  </ul>
+  <p id="empty" hidden>当てはまるプロジェクトはありません。<button class="chip" type="button" id="reset">[絞り込みを外す]</button></p>
+</section>
+</Base>
+
+<style>
+.head{display:flex;flex-direction:column;gap:12px}
+.title-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px}
+.title{font-size:48px;line-height:1.2}
+.list{display:flex;flex-direction:column;gap:40px}
+.filters{display:flex;flex-direction:column;gap:8px}
+.filters[hidden]{display:none}
+.filter{display:grid;grid-template-columns:6em minmax(0,1fr);gap:16px;align-items:baseline}
+/* 選んでいる［ ］の後ろに、コピーと同じ色のブロックを1つだけ置く。選び直すと、幅を変えながら新しい選択まで4コマで移る */
+.chips{position:relative;isolation:isolate;display:flex;flex-wrap:wrap;gap:4px 24px}
+.chip{border:0;background:none;padding:10px 0;margin:-10px 0;cursor:pointer;color:var(--fg);white-space:nowrap}
+.chip:hover{color:var(--sub)}
+/* 位置と幅を1つの transform（移動＋拡大）で動かす */
+.ind{position:absolute;left:0;top:0;width:1px;height:1px;transform-origin:0 0;z-index:-1;background:var(--fill);pointer-events:none;visibility:hidden}
+.ind.on{visibility:visible}
+.ind.anim{transition:transform .333s linear(0, 0 25%, .4375 25%, .4375 50%, .75 50%, .75 75%, .9375 75%, .9375 100%, 1 100%)}
+.rows{display:flex;flex-direction:column}
+.row{display:grid;grid-template-columns:6em minmax(0,1fr);gap:8px 16px;padding:16px 0;outline-offset:4px}
+.row:hover{color:var(--fg)}
+.row:hover .t{color:var(--sub)}
+.date{color:var(--sub);font-variant-numeric:tabular-nums;font-size:14px;padding-top:6px}
+.row-text{display:flex;flex-direction:column;gap:4px;min-width:0}
+.name{font-size:24px;line-height:1.35}
+/* 行は内容の幅だけを左から4コマで現す。進みは絞り込みと同じく減速させる */
+.item{width:fit-content;max-width:100%;animation-duration:.333s;animation-timing-function:step-end;animation-fill-mode:both}
+.item[hidden]{display:none}
+@keyframes wipeA{0%{clip-path:inset(0 100% 0 0)}25%{clip-path:inset(0 56.25% 0 0)}50%{clip-path:inset(0 25% 0 0)}75%{clip-path:inset(0 6.25% 0 0)}100%{clip-path:inset(0 0 0 0)}}
+@keyframes wipeB{0%{clip-path:inset(0 100% 0 0)}25%{clip-path:inset(0 56.25% 0 0)}50%{clip-path:inset(0 25% 0 0)}75%{clip-path:inset(0 6.25% 0 0)}100%{clip-path:inset(0 0 0 0)}}
+@media (prefers-reduced-motion:reduce){.ind.anim{transition:none}.item{animation:none !important}}
+@media (max-width:640px){.row,.filter{grid-template-columns:1fr;gap:4px}.date{padding-top:0}.title{font-size:36px}}
+</style>
+<script>
+const ALL = 'すべて'
+const groups = [...document.querySelectorAll<HTMLElement>('.chips')]
+const items = [...document.querySelectorAll<HTMLElement>('.item')]
+const count = document.getElementById('count')!
+const empty = document.getElementById('empty')!
+document.querySelector<HTMLElement>('.filters')!.hidden = false
+let gen = 0
+
+const q = new URLSearchParams(location.search)
+const state: Record<string, string> = {}
+for (const g of groups) {
+  const v = q.get(g.dataset.key!)
+  state[g.dataset.key!] = [...g.querySelectorAll<HTMLElement>('.chip')].some((c) => c.dataset.value === v) ? v! : ALL
+}
+
+// 選んでいる［ ］の位置と大きさに背景のブロックを合わせる。最初の1回だけは動かさずに置く
+function place() {
+  for (const g of groups) {
+    const ind = g.querySelector<HTMLElement>('.ind')!
+    const sel = g.querySelector<HTMLElement>(`.chip[aria-pressed="true"] .sel`)!
+    ind.style.transform = `translate(${sel.offsetLeft}px, ${sel.offsetTop}px) scale(${sel.offsetWidth}, ${sel.offsetHeight})`
+    if (!ind.classList.contains('on')) {
+      ind.classList.add('on')
+      void ind.offsetWidth
+      ind.classList.add('anim')
+    }
+  }
+}
+
+// 絞り込みを変えるたびに、残った行を上から1コマずつずらして左から描き直す（アニメーション名を交互に替えて、毎回始めからにする）
+function apply(animate: boolean) {
+  for (const g of groups) for (const c of g.querySelectorAll<HTMLElement>('.chip')) c.setAttribute('aria-pressed', String(c.dataset.value === state[g.dataset.key!]))
+  let n = 0
+  for (const li of items) {
+    const ok = (state.tag === ALL || JSON.parse(li.dataset.tags!).includes(state.tag)) && (state.status === ALL || li.dataset.status === state.status)
+    li.hidden = !ok
+    li.style.animationName = ok && animate ? (gen % 2 ? 'wipeB' : 'wipeA') : ''
+    li.style.animationDelay = `${Math.round(n * 83)}ms`
+    if (ok) n++
+  }
+  count.textContent = `${n}件`
+  empty.hidden = n > 0
+  place()
+}
+
+function pick(key: string, value: string) {
+  if (state[key] === value) return
+  state[key] = value
+  gen++
+  const u = new URL(location.href)
+  for (const k in state) state[k] === ALL ? u.searchParams.delete(k) : u.searchParams.set(k, state[k])
+  history.replaceState(null, '', u)
+  apply(true)
+}
+
+for (const g of groups) g.addEventListener('click', (e) => {
+  const c = (e.target as HTMLElement).closest<HTMLElement>('.chip')
+  if (c) pick(g.dataset.key!, c.dataset.value!)
+})
+document.getElementById('reset')!.addEventListener('click', () => {
+  for (const k in state) state[k] = ALL
+  gen++
+  history.replaceState(null, '', location.pathname)
+  apply(true)
+})
+apply(false)
+// 文字の読み込みや画面幅の変化で位置が変わったら、動かさずに置き直す
+new ResizeObserver(() => {
+  for (const g of groups) g.querySelector('.ind')!.classList.remove('anim')
+  place()
+  requestAnimationFrame(() => { for (const g of groups) g.querySelector('.ind')!.classList.add('anim') })
+}).observe(document.querySelector('.filters')!)
+</script>

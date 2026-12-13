@@ -1,0 +1,145 @@
+// すべてのページで動くもの：コピー、ページの遷移、faviconの動き
+import { markCells, LIGHT, DARK } from '../lib/dots.js'
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)')
+const dark = matchMedia('(prefers-color-scheme: dark)')
+const FPS = 12
+
+// ---- コピー ----
+// 塗り：今の値から目標までの残りの段だけを、1段1コマのアニメーションとして一度かける。
+// CSSのtransitionだと、途中で戻すときに戻りの時間が詰められて滑らかに見えるので使わない
+function fillTo(t, on) {
+  const now = parseFloat(getComputedStyle(t).backgroundSize) / 100 || 0
+  t.getAnimations().forEach((a) => a.cancel())
+  t.style.backgroundSize = `${on * 100}% 100%`
+  const steps = on ? [0.4375, 0.75, 0.9375, 1].filter((v) => v > now) : [0.5625, 0.25, 0.0625, 0].filter((v) => v < now)
+  if (!steps.length || reduce.matches) return
+  t.animate([now, ...steps].map((v) => ({ backgroundSize: `${v * 100}% 100%`, easing: 'step-end' })), (steps.length * 1000) / FPS)
+}
+const hit = (e, on) => {
+  const b = e.target.closest?.('.copy')
+  if (!b || (e.relatedTarget && b.contains(e.relatedTarget))) return
+  if (e.type.startsWith('focus') && on && !b.matches(':focus-visible')) return
+  const t = b.closest('p, li, dd')?.querySelector('.copy-target')
+  if (t) fillTo(t, on)
+}
+document.addEventListener('pointerover', (e) => hit(e, 1))
+document.addEventListener('pointerout', (e) => hit(e, 0))
+document.addEventListener('focusin', (e) => hit(e, 1))
+document.addEventListener('focusout', (e) => hit(e, 0))
+
+// 押すと「しました」を足し、少し置いてから戻す。文字の動きはCSS（.on / .off）
+document.addEventListener('click', (e) => {
+  const b = e.target.closest?.('.copy')
+  if (!b) return
+  navigator.clipboard?.writeText(b.dataset.copy).catch(() => {})
+  clearTimeout(b._t)
+  b.classList.remove('off')
+  b.classList.add('on')
+  b.setAttribute('aria-label', 'コピーしました')
+  b._t = setTimeout(() => {
+    b.classList.replace('on', 'off')
+    b.setAttribute('aria-label', 'コピー')
+    b._t = setTimeout(() => b.classList.remove('off'), 600)
+  }, 2200)
+})
+
+// ---- ページの遷移 ----
+// ぼかした境目（画面の高さの55%）を上から下へ通して今のページを消し、同じく上から下へ新しいページを出す。片側4コマ・12fps・減速
+const page = () => document.querySelector('.page')
+function paint(el, v, entering) {
+  const vh = innerHeight, band = vh * 0.55
+  const top = -el.getBoundingClientRect().top
+  const edge = top + (entering ? v : 1 - v) * (vh + band) - band
+  const m = entering
+    ? `linear-gradient(to bottom, #000 ${edge}px, transparent ${edge + band}px)`
+    : `linear-gradient(to bottom, transparent ${edge}px, #000 ${edge + band}px)`
+  el.style.opacity = '1'
+  el.style.webkitMaskImage = m
+  el.style.maskImage = m
+}
+function tween(el, from, to, done) {
+  const frames = 4, D = (frames * 1000) / FPS, t0 = performance.now()
+  const step = () => {
+    const raw = (performance.now() - t0) / D
+    const t = Math.min(1, Math.floor(raw * frames + 1) / frames)
+    const e = 1 - (1 - t) * (1 - t)
+    paint(el, from + (to - from) * e, to > from)
+    if (raw < 1) setTimeout(step, 16)
+    else {
+      el.style.webkitMaskImage = el.style.maskImage = ''
+      el.style.opacity = to ? '' : '0'
+      done?.()
+    }
+  }
+  step()
+}
+function enter() {
+  const el = page()
+  document.documentElement.classList.remove('entering')
+  if (!el || sessionStorage.getItem('fade') !== '1') return
+  sessionStorage.removeItem('fade')
+  if (reduce.matches) return
+  el.style.opacity = '0'
+  tween(el, 0, 1)
+}
+let leaving = false
+function leave(go) {
+  const el = page()
+  if (leaving) return
+  if (!el || reduce.matches) return go()
+  leaving = true
+  sessionStorage.setItem('fade', '1')
+  tween(el, 1, 0, () => {
+    leaving = false
+    go()
+  })
+}
+document.addEventListener('click', (e) => {
+  const a = e.target.closest?.('a[href]')
+  if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target || a.hasAttribute('download')) return
+  const url = new URL(a.href, location.href)
+  if (url.origin !== location.origin || (url.pathname === location.pathname && url.search === location.search)) return
+  e.preventDefault()
+  // 一覧から来たときの「すべてのプロジェクト」は、戻る（絞り込みとスクロール位置が残る）
+  const ref = document.referrer && new URL(document.referrer)
+  if (a.hasAttribute('data-back') && ref && ref.origin === location.origin && ref.pathname === url.pathname) leave(() => history.back())
+  else leave(() => (location.href = url.href))
+})
+enter()
+// 戻る・進むでキャッシュから出てきたときは、消えたままの状態を直し、遷移で来たなら出す
+addEventListener('pageshow', (e) => {
+  if (!e.persisted) return
+  const el = page()
+  if (el) el.style.opacity = ''
+  enter()
+})
+
+// ---- favicon ----
+// タブが前にある間だけ、縞の模様を右下へ流す（1コマで位相0.035、12fps）。裏にある・動きを減らす設定のときは静止画のまま
+const icon = document.querySelector('link[rel=icon]')
+const still = icon?.href
+const cv = Object.assign(document.createElement('canvas'), { width: 32, height: 32 })
+let ph = 0, timer = 0
+function drawIcon() {
+  const ctx = cv.getContext('2d')
+  ctx.clearRect(0, 0, 32, 32)
+  for (const c of markCells(ph, (dark.matches ? DARK : LIGHT).holoL)) {
+    ctx.fillStyle = c.color
+    ctx.fillRect(1 + c.i * 6, 1 + c.j * 6, 5, 5)
+  }
+  icon.href = cv.toDataURL()
+  ph += 0.035
+}
+function iconLoop() {
+  clearInterval(timer)
+  if (!icon) return
+  if (document.hidden || reduce.matches) {
+    icon.href = still
+    return
+  }
+  timer = setInterval(drawIcon, 1000 / FPS)
+}
+document.addEventListener('visibilitychange', iconLoop)
+reduce.addEventListener('change', iconLoop)
+iconLoop()

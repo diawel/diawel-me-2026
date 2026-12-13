@@ -1,0 +1,59 @@
+/* 色はライトとダークの2組。端末の設定（prefers-color-scheme）に従うだけで、切り替えボタンは置かない */
+:root{color-scheme:light dark;--bg:#f2f2f2;--fg:#121212;--sub:#5d5d5d;--fill:#dcdcdc}
+@media (prefers-color-scheme:dark){:root{--bg:#121212;--fg:#f2f2f2;--sub:#909090;--fill:#3a3a3a}}
+/* 欧文は Source Sans 3（大きさ・位置・線の太さをBIZにそろえたもの。scripts/shift_font.py）、和文は BIZ UDPゴシック。
+   標準375・太字540を頼むと、BIZは400と700が使われる */
+@font-face{font-family:'Source Sans 3 adj';font-weight:200 900;font-display:swap;src:url(/fonts/source-sans-3-adj.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;size-adjust:123.5%}
+h1,h2,h3,h4,h5,h6,b,strong,th{font-weight:540}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:'Source Sans 3 adj','BIZ UDPGothic',sans-serif;font-weight:375;line-height:1.7;-webkit-font-smoothing:antialiased}
+a{color:var(--fg);text-decoration:none}
+a:hover{color:var(--sub)}
+h1,h2,h3,p,ul,ol,pre,dl,dd{margin:0}
+ul{padding:0;list-style:none}
+button{font:inherit}
+code,.copy-target,pre,kbd{font-weight:375;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+code,.copy-target{font-size:.9375em}
+.sub{color:var(--sub)}
+.small{font-size:14px}
+.num{font-variant-numeric:tabular-nums}
+.page{max-width:1104px;margin:0 auto;padding:40px 24px 64px;display:flex;flex-direction:column;gap:72px}
+.site-head{display:flex;justify-content:space-between;align-items:baseline}
+.site-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;color:var(--sub);font-size:14px}
+/* ページを移動するリンクは下線、その場で動くものは［ ］。どちらも触れると灰色 */
+.u{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+.u:hover{color:var(--sub)}
+/* ［コピー］は文の直後に置く。押すと［コピーしました］に変わるので、外側の枠で長いほうの幅を取っておき、折り返しが変わらないようにする。押せる高さは上下の余白で44px確保し、行の高さには影響させない */
+.copy-slot{display:inline-block;min-width:9em;margin-left:.5em}
+.copy{display:inline-block;border:0;background:none;color:var(--fg);font-weight:375;padding:12px 0;margin:-12px 0;cursor:pointer;white-space:nowrap}
+.copy:hover,.copy:focus-visible{color:var(--sub)}
+/* [コピー]→[コピーしました]：「]」を減速の段（44%→75%→94%→100%）で4文字ぶん右へ送り、「]」が通り過ぎたコマで「しました」の各文字を置く。戻りは逆（12fps・4コマ） */
+.copy{--cx:-.15em;--cy:0em}
+.copy .ch{display:inline-block;width:0}
+.copy .ch>span{display:inline-block;opacity:0}
+.copy.on .ch,.copy.on .ch>span,.copy.off .ch,.copy.off .ch>span{animation-duration:.332s;animation-timing-function:step-end;animation-fill-mode:both}
+.copy.on .ch:nth-child(1){animation-name:chEWIn1}.copy.on .ch:nth-child(1)>span{animation-name:chEGIn1}.copy.off .ch:nth-child(1){animation-name:chEWOut1}.copy.off .ch:nth-child(1)>span{animation-name:chEGOut1}
+.copy.on .ch:nth-child(2){animation-name:chEWIn2}.copy.on .ch:nth-child(2)>span{animation-name:chEGIn2}.copy.off .ch:nth-child(2){animation-name:chEWOut2}.copy.off .ch:nth-child(2)>span{animation-name:chEGOut2}
+.copy.on .ch:nth-child(3){animation-name:chEWIn3}.copy.on .ch:nth-child(3)>span{animation-name:chEGIn3}.copy.off .ch:nth-child(3){animation-name:chEWOut3}.copy.off .ch:nth-child(3)>span{animation-name:chEGOut3}
+.copy.on .ch:nth-child(4){animation-name:chEWIn4}.copy.on .ch:nth-child(4)>span{animation-name:chEGIn4}.copy.off .ch:nth-child(4){animation-name:chEWOut4}.copy.off .ch:nth-child(4)>span{animation-name:chEGOut4}
+@keyframes chEWIn1{0%{width:1em}25%{width:1em}50%{width:1em}75%{width:1em}100%{width:1em}}
+@keyframes chEGIn1{0%{opacity:0.5;transform:translate(calc(var(--cx) * 0.5),calc(var(--cy) * 0.5))}25%{opacity:1;transform:none}50%{opacity:1;transform:none}75%{opacity:1;transform:none}100%{opacity:1;transform:none}}
+@keyframes chEWOut1{0%{width:1em}25%{width:1em}50%{width:1em}75%{width:0.25em}100%{width:0em}}
+@keyframes chEGOut1{0%{opacity:1;transform:none}25%{opacity:1;transform:none}50%{opacity:0.5;transform:translate(calc(var(--cx) * 0.5),calc(var(--cy) * 0.5))}75%{opacity:0;transform:translate(calc(var(--cx) * 1),calc(var(--cy) * 1))}100%{opacity:0;transform:translate(calc(var(--cx) * 1),calc(var(--cy) * 1))}}
+@keyframes chEWIn2{0%{width:0.75em}25%{width:1em}50%{width:1em}75%{width:1em}100%{width:1em}}
+@keyframes chEGIn2{0%{opacity:0;transform:translate(calc(var(--cx) * 1),calc(var(--cy) * 1))}25%{opacity:0.5;transform:translate(calc(var(--cx) * 0.5),calc(var(--cy) * 0.5))}50%{opacity:1;transform:none}75%{opacity:1;transform:none}100%{opacity:1;transform:none}}
+@keyframes chEWOut2{0%{width:1em}25%{width:1em}50%{width:0em}75%{width:0em}100%{width:0em}}
+@keyframes chEGOut2{0%{opacity:1;transform:none}25%{opacity:0.5;transform:translate(calc(var(--cx) * 0.5),calc(var(--cy) * 0.5))}50%{opacity:0;transform:translate(calc(var(--cx) * 1),calc(var(--cy) * 1))}75%{opacity:0;transform:translate(calc(var(--cx) * 1),calc(var(--cy) * 1))}100%{opacity:0;transform:translate(calc(var(--cx) * 1),calc(var(--cy) * 1))}}
+@keyframes chEWIn3{0%{width:0em}25%{width:1em}50%{width:1em}75%{width:1em}100%{width:1em}}
+@keyframes chEGIn3{0%{opacity:0;transform:translate(calc(var(--cx) * 1),calc(var(--cy) * 1))}25%{opacity:0.5;transform:translate(calc(var(--cx) * 0.5),calc(var(--cy) * 0.5))}50%{opacity:1;transform:none}75%{opacity:1;transform:none}100%{opacity:1;transform:none}}
+@keyframes chEWOut3{0%{width:1em}25%{width:0.25em}50%{width:0em}75%{width:0em}100%{width:0em}}
+@keyframes chEGOut3{0%{opacity:0.5;transform:translate(calc(var(--cx) * 0.5),calc(var(--cy) * 0.5))}25%{opacity:0;transform:translate(calc(var(--cx) * 1),calc(var(--cy) * 1))}50%{opacity:0;transform:translate(calc(var(--cx) * 1),calc(var(--cy) * 1))}75%{opacity:0;transform:translate(calc(var(--cx) * 1),calc(var(--cy) * 1))}100%{opacity:0;transform:translate(calc(var(--cx) * 1),calc(var(--cy) * 1))}}
+@keyframes chEWIn4{0%{width:0em}25%{width:0em}50%{width:0.75em}75%{width:1em}100%{width:1em}}
+@keyframes chEGIn4{0%{opacity:0;transform:translate(calc(var(--cx) * 1),calc(var(--cy) * 1))}25%{opacity:0;transform:translate(calc(var(--cx) * 1),calc(var(--cy) * 1))}50%{opacity:0;transform:translate(calc(var(--cx) * 1),calc(var(--cy) * 1))}75%{opacity:0.5;transform:translate(calc(var(--cx) * 0.5),calc(var(--cy) * 0.5))}100%{opacity:1;transform:none}}
+@keyframes chEWOut4{0%{width:1em}25%{width:0em}50%{width:0em}75%{width:0em}100%{width:0em}}
+@keyframes chEGOut4{0%{opacity:0.5;transform:translate(calc(var(--cx) * 0.5),calc(var(--cy) * 0.5))}25%{opacity:0;transform:translate(calc(var(--cx) * 1),calc(var(--cy) * 1))}50%{opacity:0;transform:translate(calc(var(--cx) * 1),calc(var(--cy) * 1))}75%{opacity:0;transform:translate(calc(var(--cx) * 1),calc(var(--cy) * 1))}100%{opacity:0;transform:translate(calc(var(--cx) * 1),calc(var(--cy) * 1))}}
+@media (prefers-reduced-motion: reduce){.copy .ch,.copy .ch>span{animation:none!important}.copy.on .ch{width:1em}.copy.on .ch>span{opacity:1}}
+/* ［コピー］に触れると、コピーされる範囲を左から塗る（12fps・4コマ・減速。段はJSでかける）。sliceにして、複数行でも1本の帯として1行目から順に塗る */
+.copy-target{background:linear-gradient(var(--fill),var(--fill)) no-repeat 0 0/0% 100%;-webkit-box-decoration-break:slice;box-decoration-break:slice}
+/* ページの遷移：JSが動くときだけ、入ってくるページを描く前に隠しておく（head の小さなスクリプトが印を付ける） */
+html.entering .page{opacity:0}
+@media (max-width:640px){.hero-name{font-size:64px !important}}

@@ -1,0 +1,107 @@
+---
+import Base from '../../layouts/Base.astro'
+import Copy from '../../components/Copy.astro'
+import site from '../../data/site.json'
+export function getStaticPaths() {
+  return site.projects.map((p) => ({ params: { slug: p.slug }, props: { p } }))
+}
+const { p } = Astro.props
+---
+<Base title={p.title} description={p.summary}>
+<section class="head">
+  <p class="sub small"><a class="u sub" href="/projects">プロジェクト</a> / {p.slug}</p>
+  <h1 class="title">{p.title}</h1>
+  <p style="font-size: 20px">{p.summary}</p>
+</section>
+
+<!-- 左は本文とリンク、右は状態〜更新とこのページ。右カラムはスクロールしても横に残る。
+     狭い画面では、状態などはタイトルのすぐ下、このページは一番下に置き分ける -->
+<div class="detail">
+  <div class="main">
+    {p.body.length > 0 && (
+      <article class="body">
+        {p.body.map((b) =>
+          b.type === 'image' ? (
+            <figure>
+              <div class="frame" style={`aspect-ratio: ${b.width} / ${b.height}; --lqip: url(${b.lqip})`}>
+                <img src={b.src} srcset={b.srcset} sizes="(max-width: 728px) 100vw, 680px" width={b.width} height={b.height} alt="" loading="lazy" decoding="async" />
+              </div>
+              {b.caption && <figcaption>{b.caption}</figcaption>}
+            </figure>
+          ) : (
+            <Fragment set:html={b.html} />
+          )
+        )}
+      </article>
+    )}
+    {p.groups.length > 0 && (
+      <dl class="meta stack">
+        {p.groups.map((g) => (
+          <>
+            <dt>{g.label}</dt>
+            <dd><ul>{g.items.map((i) => <li><a class="u" href={i.url}>{i.title}</a><span class="src">{i.service}</span></li>)}</ul></dd>
+          </>
+        ))}
+      </dl>
+    )}
+  </div>
+  <aside class="side">
+    <dl class="meta side-meta">
+      <dt>状態</dt><dd>{p.status}</dd>
+      {p.tags.length > 0 && <><dt>タグ</dt><dd>{p.tags.map((t, i) => <>{i > 0 && ' / '}<a class="u" href={`/projects?tag=${encodeURIComponent(t)}`}>{t}</a></>)}</dd></>}
+      <dt>開始</dt><dd class="num">{p.startedLabel}</dd>
+      <dt>更新</dt><dd class="num">{p.updatedLabel}</dd>
+    </dl>
+    <dl class="meta stack side-page">
+      <dt>このページ</dt>
+      <dd><span class="copy-target">diawel.me/<wbr />projects/<wbr />{p.slug}</span><br /><Copy text={`https://diawel.me/projects/${p.slug}`} /></dd>
+    </dl>
+  </aside>
+</div>
+
+<p><a class="u back" href="/projects" data-back>すべてのプロジェクト<svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6h6a3.5 3.5 0 0 1 0 7H3M7 3l-3 3 3 3" /></svg></a></p>
+</Base>
+
+<style>
+.head{display:flex;flex-direction:column;gap:12px}
+.title{font-size:48px;line-height:1.2}
+.meta{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:8px 16px}
+.meta dt{color:var(--sub);font-size:14px;padding-top:3px}
+.meta dd a{overflow-wrap:anywhere}
+.meta ul{display:flex;flex-direction:column;gap:8px}
+.stack{grid-template-columns:minmax(0,1fr);gap:4px}
+.stack dd+dt{margin-top:20px}
+.side-page :global(.copy-slot){margin-left:0}
+.back{display:inline-flex;align-items:center;gap:.4em}
+.icon{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.src{color:var(--sub);font-size:14px;margin-left:.5em;white-space:nowrap}
+.detail{display:grid;grid-template-columns:minmax(0,680px) minmax(0,1fr);column-gap:80px;align-items:start}
+.main{display:flex;flex-direction:column;gap:48px}
+.body{display:flex;flex-direction:column;gap:24px}
+.body :global(h2){font-size:24px;line-height:1.35;margin-top:24px}
+.body :global(ol){padding-left:1.5em}
+.body :global(ul){list-style:disc;padding-left:1.5em}
+.body :global(pre){overflow-x:auto;font-size:.9375em}
+.body :global(a){text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+.side{position:sticky;top:40px;display:flex;flex-direction:column;gap:32px}
+figure{margin:8px 0;display:flex;flex-direction:column;gap:8px}
+/* 読み込み中は、埋め込んだ小さな画像を引き伸ばしてぼかして敷く。本物は12fps・4コマ・減速で重ねる */
+.frame{position:relative;overflow:hidden}
+.frame::before{content:'';position:absolute;inset:0;background:var(--lqip) center/cover;filter:blur(24px);transform:scale(1.15)}
+.frame img{position:relative;display:block;width:100%;height:auto}
+:global(.js) .frame img{opacity:0}
+:global(.js) .frame img.loaded{animation:imgIn .333s step-end forwards}
+@keyframes imgIn{0%{opacity:0}25%{opacity:.4375}50%{opacity:.75}75%{opacity:.9375}100%{opacity:1}}
+@media (prefers-reduced-motion:reduce){:global(.js) .frame img.loaded{animation:none;opacity:1}}
+figcaption{color:var(--sub);font-size:14px}
+@media (max-width:1080px){.detail{grid-template-columns:minmax(0,1fr);row-gap:48px}.side{display:contents}.side-meta{order:-1}.main{order:0}.side-page{order:1}}
+@media (max-width:640px){.title{font-size:36px}}
+</style>
+<script>
+// 本物の画像が届いたら重ねる
+for (const img of document.querySelectorAll<HTMLImageElement>('.frame img')) {
+  const done = () => img.classList.add('loaded')
+  if (img.complete && img.naturalWidth) done()
+  else img.addEventListener('load', done, { once: true })
+}
+</script>
