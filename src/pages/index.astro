@@ -94,7 +94,7 @@ const pinned = site.projects.filter((p) => p.pinned)
 .act .u{justify-self:start}
 /* 2列にすると3枚目が余るので、3列から1列へ飛ぶ */
 /* 1列ではアイコンを左に、テキストはすべて右の列で左をそろえる */
-@media (max-width:760px){.cards{grid-template-columns:1fr;gap:48px}.row{flex-direction:row;align-items:flex-start;gap:16px}.tile-box{width:84px;height:84px}}
-@media (max-width:640px){.card-title{font-size:22px}}
+/* 文字も詰めて、タイトルが少し長くなっても崩れないように（noteの一覧くらいの大きさ） */
+@media (max-width:760px){.cards{grid-template-columns:1fr;gap:40px}.row{flex-direction:row;align-items:flex-start;gap:16px}.tile-box{width:72px;height:72px}.card-text{gap:4px}.card-text .small{font-size:12px}.card-title{font-size:18px;line-height:1.4}.card-text>p:last-child{font-size:14px}}
 </style>
 <script>import '../scripts/top.js'</script>
