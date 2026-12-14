@@ -93,8 +93,8 @@ const pinned = site.projects.filter((p) => p.pinned)
 .act{display:grid;grid-template-columns:5em minmax(0,1fr);align-items:start;gap:8px}
 .act .u{justify-self:start}
 /* 2列にすると3枚目が余るので、3列から1列へ飛ぶ */
-/* 1列ではアイコンを更新日と名前の2行の横に置き、説明はその下に全幅で */
-@media (max-width:760px){.cards{grid-template-columns:1fr;gap:48px}.row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;align-items:center}.card-text{display:contents}.tile-box{grid-row:1/3;width:60px;height:60px}.card-text>p:last-child{grid-column:1/-1;margin-top:6px}}
+/* 1列ではアイコンを左に、テキストはすべて右の列で左をそろえる */
+@media (max-width:760px){.cards{grid-template-columns:1fr;gap:48px}.row{flex-direction:row;align-items:flex-start;gap:16px}.tile-box{width:84px;height:84px}}
 @media (max-width:640px){.card-title{font-size:22px}}
 </style>
 <script>import '../scripts/top.js'</script>
