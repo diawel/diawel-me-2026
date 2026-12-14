@@ -79,7 +79,7 @@ const pinned = site.projects.filter((p) => p.pinned)
 .col{display:flex;flex-direction:column;gap:12px}
 .projects{display:flex;flex-direction:column;gap:32px}
 .projects-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 16px}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:72px 80px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:72px clamp(48px,7vw,80px)}
 .card{position:relative}
 .wave{position:absolute;inset:-24px;border-radius:24px;overflow:hidden;pointer-events:none}
 .wave canvas{display:block;width:100%;height:100%}
@@ -91,6 +91,8 @@ const pinned = site.projects.filter((p) => p.pinned)
 .list{display:flex;flex-direction:column;gap:4px}
 .act{display:grid;grid-template-columns:5em minmax(0,1fr);align-items:start;gap:8px}
 .act .u{justify-self:start}
+/* 2列にすると3枚目が余るので、3列から1列へ飛ぶ */
+@media (max-width:760px){.cards{grid-template-columns:1fr}.wave{inset:-20px -12px}}
 @media (max-width:640px){.card-title{font-size:22px}}
 </style>
 <script>import '../scripts/top.js'</script>
