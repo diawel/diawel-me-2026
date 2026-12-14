@@ -81,18 +81,19 @@ const pinned = site.projects.filter((p) => p.pinned)
 .projects-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 16px}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:72px clamp(48px,7vw,80px)}
 .card{position:relative}
-.wave{position:absolute;inset:-24px;border-radius:24px;overflow:hidden;pointer-events:none}
+/* 左右のはみ出しは、画面の端まで12px以上残る分だけ（ページの余白が24pxの幅では12px） */
+.wave{position:absolute;inset:-24px calc(12px - min(36px, max(24px, (100vw - 1056px) / 2)));border-radius:24px;overflow:hidden;pointer-events:none}
 .wave canvas{display:block;width:100%;height:100%}
 .row{position:relative;display:flex;flex-direction:column;gap:20px}
 .row:hover{color:var(--fg)}
-.tile-box{width:120px;height:120px}
+.tile-box{flex:none;width:120px;height:120px}
 .card-text{display:flex;flex-direction:column;gap:6px;min-width:0}
 .card-title{font-size:24px;line-height:1.35}
 .list{display:flex;flex-direction:column;gap:4px}
 .act{display:grid;grid-template-columns:5em minmax(0,1fr);align-items:start;gap:8px}
 .act .u{justify-self:start}
 /* 2列にすると3枚目が余るので、3列から1列へ飛ぶ */
-@media (max-width:760px){.cards{grid-template-columns:1fr}.wave{inset:-20px -12px}}
+@media (max-width:760px){.cards{grid-template-columns:1fr;gap:56px}.row{flex-direction:row;align-items:flex-start;gap:16px}.tile-box{width:72px;height:72px}}
 @media (max-width:640px){.card-title{font-size:22px}}
 </style>
 <script>import '../scripts/top.js'</script>
