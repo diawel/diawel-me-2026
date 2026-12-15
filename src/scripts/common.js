@@ -4,6 +4,10 @@ import { markCells, LIGHT, DARK } from '../lib/dots.js'
 const reduce = matchMedia('(prefers-reduced-motion: reduce)')
 const dark = matchMedia('(prefers-color-scheme: dark)')
 const FPS = 12
+const canHover = matchMedia('(hover: hover)')
+
+// iOS Safariは、どこかにtouchstartがないと:activeが付かない
+document.addEventListener('touchstart', () => {}, { passive: true })
 
 // ---- コピー ----
 // 塗り：今の値から目標までの残りの段だけを、1段1コマのアニメーションとして一度かける。
@@ -16,11 +20,14 @@ function fillTo(t, on) {
   if (!steps.length || reduce.matches) return
   t.animate([now, ...steps].map((v) => ({ backgroundSize: `${v * 100}% 100%`, easing: 'step-end' })), (steps.length * 1000) / FPS)
 }
+const target = (b) => b.closest('p, li, dd')?.querySelector('.copy-target')
 const hit = (e, on) => {
   const b = e.target.closest?.('.copy')
   if (!b || (e.relatedTarget && b.contains(e.relatedTarget))) return
   if (e.type.startsWith('focus') && on && !b.matches(':focus-visible')) return
-  const t = b.closest('p, li, dd')?.querySelector('.copy-target')
+  // 「コピーしました」の間は、離れても帯を残す（スマホでは押した後も帯が見える）
+  if (!on && b.classList.contains('on')) return
+  const t = target(b)
   if (t) fillTo(t, on)
 }
 document.addEventListener('pointerover', (e) => hit(e, 1))
@@ -37,8 +44,12 @@ document.addEventListener('click', (e) => {
   b.classList.remove('off')
   b.classList.add('on')
   b.setAttribute('aria-label', 'コピーしました')
+  const t = target(b)
+  if (t) fillTo(t, 1)
   b._t = setTimeout(() => {
     b.classList.replace('on', 'off')
+    // 帯の戻りは文字の戻りと同じコマから（触れたまま・選んだままなら残す）
+    if (t) fillTo(t, (canHover.matches && b.matches(':hover')) || b.matches(':focus-visible') ? 1 : 0)
     b.setAttribute('aria-label', 'コピー')
     b._t = setTimeout(() => b.classList.remove('off'), 600)
   }, 2200)
