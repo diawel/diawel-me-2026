@@ -37,9 +37,8 @@ const pinned = site.projects.filter((p) => p.pinned)
   <ul class="cards">
     {pinned.map((p, k) => (
       <li class="card" data-k={k}>
-        <div class="wave" aria-hidden="true"><canvas></canvas></div>
         <a class="row" href={`/projects/${p.slug}`}>
-          <div class="tile-box"></div>
+          <div class="tile-box" aria-hidden="true"><canvas></canvas></div>
           <div class="card-text">
             <p class="sub small">{p.updatedLabel} 更新 ・ {p.tags.join(' / ')}</p>
             <h3 class="card-title">{p.title}</h3>
@@ -81,12 +80,12 @@ const pinned = site.projects.filter((p) => p.pinned)
 .projects-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 16px}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:72px clamp(48px,7vw,80px)}
 .card{position:relative}
-/* はみ出しは四方とも同じ。画面の端まで12px以上残る分だけ（ページの余白が24pxの幅では12px） */
-.wave{position:absolute;inset:calc(12px - min(36px, max(24px, (100vw - 1056px) / 2)));border-radius:24px;overflow:hidden;pointer-events:none}
-.wave canvas{display:block;width:100%;height:100%}
 .row{position:relative;display:flex;flex-direction:column;gap:20px}
-.row:hover{color:var(--fg)}
+.row:hover,.row:active{color:var(--fg)}
+@media (hover:hover){.row:hover .card-title{color:var(--sub)}}
+@media (hover:none){.row:active .card-title{color:var(--sub)}}
 .tile-box{flex:none;width:120px;height:120px}
+.tile-box canvas{display:block;width:100%;height:100%}
 .card-text{display:flex;flex-direction:column;gap:6px;min-width:0}
 .card-title{font-size:24px;line-height:1.35}
 .list{display:flex;flex-direction:column;gap:4px}
