@@ -33,11 +33,11 @@ const kv = document.getElementById('kv')
 const field = (x, y, t) => 0.65 * noise((x - t * 1.1) / 520, y / 520) + 0.35 * noise((x - t * 1.8) / 230 + 5.2, y / 230 + 1.3)
 const lit = (n) => { const s = Math.max(0, Math.min(1, (n - 0.42) / 0.3)); return s * s * (3 - 2 * s) }
 // 幅が狭いとノイズの暗いところだけが見えて、灰色一面から始まることがある。
-// 見えている範囲の3割以上に光が入る時刻から始める（広い画面はたいてい0のまま）
+// 開くたびにランダムな時刻を選び、そこから見えている範囲の3割以上に光が入る時刻まで進めて始める
 function startTime() {
   if (!kv) return 0
-  const w = kv.clientWidth, h = kv.clientHeight
-  for (let t0 = 0; t0 < 20000; t0 += 40) {
+  const w = kv.clientWidth, h = kv.clientHeight, r = Math.floor(Math.random() * 20000)
+  for (let t0 = r; t0 < r + 20000; t0 += 40) {
     let on = 0, all = 0
     for (let y = 0; y < h; y += 24) for (let x = 0; x < w; x += 24, all++) if (lit(field(x, y, t0)) > 0.18) on++
     if (on >= all * 0.3) return t0
