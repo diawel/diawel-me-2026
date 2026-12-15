@@ -44,6 +44,51 @@ function startTime() {
   }
   return 0
 }
+
+// 引っぱる：触れたまま動かすと、模様がその分だけ指（マウス）についてくる。離すと勢いが残り、だんだん元の流れに戻る。
+// スマホではスクロールを止めない。passiveで指の動きを見るだけなので、縦に流すとページと一緒に動いて模様はほぼ動かず、
+// 横に動いた分だけが効く（pageX・pageYはスクロールしても指とページが一緒に動く限り変わらない）
+const pull = { x: 0, y: 0, vx: 0, vy: 0, ax: 0, ay: 0, held: false, last: null }
+function grab(x, y) { pull.held = true; pull.last = [x, y]; pull.ax = pull.ay = 0 }
+function drag(x, y) {
+  if (!pull.held) return
+  pull.ax += x - pull.last[0]
+  pull.ay += y - pull.last[1]
+  pull.last = [x, y]
+}
+function release() { pull.held = false }
+function stepPull() {
+  // 離す直前のコマで動いた分も使う（そのコマの動きが離したあとの勢いになる）
+  if (pull.held || pull.ax || pull.ay) {
+    pull.x += pull.ax; pull.y += pull.ay
+    // 勢いは1コマ4マスまで（勢いよく払っても、光が画面の外へ飛んでいかないように）
+    const cap = (v) => Math.max(-24, Math.min(24, v))
+    pull.vx = cap(pull.ax); pull.vy = cap(pull.ay); pull.ax = pull.ay = 0
+    return
+  } else {
+    pull.vx *= 0.8; pull.vy *= 0.8
+  }
+  pull.x += pull.vx; pull.y += pull.vy
+}
+if (kv && !reduce) {
+  kv.addEventListener('touchstart', (e) => grab(e.touches[0].pageX, e.touches[0].pageY), { passive: true })
+  kv.addEventListener('touchmove', (e) => drag(e.touches[0].pageX, e.touches[0].pageY), { passive: true })
+  kv.addEventListener('touchend', release, { passive: true })
+  kv.addEventListener('touchcancel', release, { passive: true })
+  kv.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'mouse' || e.button) return
+    kv.setPointerCapture(e.pointerId)
+    kv.classList.add('held')
+    grab(e.pageX, e.pageY)
+  })
+  kv.addEventListener('pointermove', (e) => e.pointerType === 'mouse' && drag(e.pageX, e.pageY))
+  for (const type of ['pointerup', 'pointercancel']) kv.addEventListener(type, (e) => {
+    if (e.pointerType !== 'mouse') return
+    kv.classList.remove('held')
+    release()
+  })
+}
+
 function drawKV() {
   if (!kv) return
   const { ctx, w, h } = fit(kv), c = theme(), tone = t / 480
@@ -51,10 +96,10 @@ function drawKV() {
   const ox = Math.floor((w - cols * CELL) / 2), oy = Math.floor((h - rows * CELL) / 2)
   ctx.clearRect(0, 0, w, h)
   for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
-    const x = ox + i * CELL, y = oy + j * CELL, th = bayer(i, j)
-    const n = field(x, y, t), I = lit(n)
+    const x = ox + i * CELL, y = oy + j * CELL, th = bayer(i, j), px = x - pull.x, py = y - pull.y
+    const n = field(px, py, t), I = lit(n)
     if (0.2 + I * 0.95 <= th) continue
-    ctx.fillStyle = I > 0.6 && th > 1.45 - I ? c.glint : I > 0.18 ? holo(n * 4 + x / 900 + (1 - I) * 1.6, tone, c.holoL) : c.base
+    ctx.fillStyle = I > 0.6 && th > 1.45 - I ? c.glint : I > 0.18 ? holo(n * 4 + px / 900 + (1 - I) * 1.6, tone, c.holoL) : c.base
     ctx.fillRect(x, y, CELL - 1, CELL - 1)
   }
 }
@@ -86,6 +131,7 @@ function drawTile(tile) {
 
 t = startTime()
 function tick() {
+  stepPull()
   drawKV()
   tiles.forEach(drawTile)
   t += 1

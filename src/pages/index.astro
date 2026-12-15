@@ -74,6 +74,7 @@ const pinned = site.projects.filter((p) => p.pinned)
 .social{display:flex;flex-wrap:wrap;gap:24px}
 .kv{height:200px;margin:0 -24px}
 .kv canvas{display:block;width:100%;height:200px}
+@media (hover:hover){.kv canvas{cursor:grab;user-select:none}.kv canvas.held{cursor:grabbing}}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:40px}
 .col{display:flex;flex-direction:column;gap:12px}
 .projects{display:flex;flex-direction:column;gap:32px}
