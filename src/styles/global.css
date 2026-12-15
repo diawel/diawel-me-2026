@@ -2,7 +2,7 @@
 /* 字の大きさは段階で持つ。960px以下（トップのカードが3列のまま字だけ小さくなる幅）で、サイト全体の字を一段小さくする */
 :root{--fs-display:104px;--fs-h1:48px;--fs-h2:32px;--fs-h3:24px;--fs-lead:20px;--fs-body:16px;--fs-small:14px}
 @media (max-width:960px){:root{--fs-display:64px;--fs-h1:36px;--fs-h2:24px;--fs-h3:18px;--fs-lead:17px;--fs-body:15px;--fs-small:13px}}
-:root{--glow:drop-shadow(-2px 0 4px hsl(300 85% 60% / .55)) drop-shadow(2px 0 8px hsl(200 85% 55% / .5));color-scheme:light dark;--bg:#f2f2f2;--fg:#121212;--sub:#5d5d5d;--fill:#dcdcdc}
+:root{--glow:url(#glow);color-scheme:light dark;--bg:#f2f2f2;--fg:#121212;--sub:#5d5d5d;--fill:#dcdcdc}
 @media (prefers-color-scheme:dark){:root{--bg:#121212;--fg:#f2f2f2;--sub:#909090;--fill:#3a3a3a}}
 /* 欧文は Source Sans 3（大きさ・位置・線の太さをBIZにそろえたもの。scripts/shift_font.py）、和文は BIZ UDPゴシック。
    標準375・太字540を頼むと、BIZは400と700が使われる */
@@ -10,13 +10,11 @@
 h1,h2,h3,h4,h5,h6,b,strong,th{font-weight:540}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:'Source Sans 3 adj','BIZ UDPGothic',sans-serif;font-size:var(--fs-body);font-weight:375;line-height:1.7;-webkit-font-smoothing:antialiased}
 a{color:var(--fg);text-decoration:none}
-/* 触れたときは、薄くせずに、ホログラムの色（左に紫、右に水色）の光を字やアイコンの周りから漏らす。一瞬で付けて、離すと2コマで消す。マウスでは:hover、スマホでは押している間（:active）。
+/* 触れたときは、薄くせずに、要素そのものをぼかして下に敷き、その場の色の光を漏らす（Base.astroのSVGフィルター）。url()のフィルターは補間できないので、付くのも消えるのも一瞬。マウスでは:hover、スマホでは押している間（:active）。
    スマホの:hoverは押した後も残ってフォーカスと見分けがつかないため */
-@media (hover:hover){a:hover,.copy:hover,.chip:hover{filter:var(--glow);transition:none}}
-@media (hover:none){a:active,.copy:active,.chip:active{filter:var(--glow);transition:none}}
-.copy:focus-visible{filter:var(--glow);transition:none}
-a,.copy,.chip{transition:filter .167s linear(0, 0 50%, .75 50%, .75 100%, 1 100%)}
-@media (prefers-reduced-motion:reduce){a,.copy,.chip{transition:none}}
+@media (hover:hover){a:hover,.copy:hover,.chip:hover{filter:var(--glow)}}
+@media (hover:none){a:active,.copy:active,.chip:active{filter:var(--glow)}}
+.copy:focus-visible{filter:var(--glow)}
 html{-webkit-tap-highlight-color:transparent}
 h1,h2,h3,p,ul,ol,pre,dl,dd{margin:0}
 ul{padding:0;list-style:none}
