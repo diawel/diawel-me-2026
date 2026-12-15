@@ -50,7 +50,7 @@ const filters = [
 <style>
 .head{display:flex;flex-direction:column;gap:12px}
 .title-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px}
-.title{font-size:48px;line-height:1.2}
+.title{font-size:var(--fs-h1);line-height:1.2}
 .list{display:flex;flex-direction:column;gap:40px}
 .filters{display:flex;flex-direction:column;gap:8px}
 .filters[hidden]{display:none}
@@ -64,16 +64,16 @@ const filters = [
 .ind.anim{transition:transform .333s linear(0, 0 25%, .4375 25%, .4375 50%, .75 50%, .75 75%, .9375 75%, .9375 100%, 1 100%)}
 .rows{display:flex;flex-direction:column}
 .row{display:grid;grid-template-columns:6em minmax(0,1fr);gap:8px 16px;padding:16px 0;outline-offset:4px}
-.date{color:var(--sub);font-variant-numeric:tabular-nums;font-size:14px;padding-top:6px}
+.date{color:var(--sub);font-variant-numeric:tabular-nums;font-size:var(--fs-small);padding-top:6px}
 .row-text{display:flex;flex-direction:column;gap:4px;min-width:0}
-.name{font-size:24px;line-height:1.35}
+.name{font-size:var(--fs-h3);line-height:1.35}
 /* 行は内容の幅だけを左から4コマで現す。進みは絞り込みと同じく減速させる */
 .item{width:fit-content;max-width:100%;animation-duration:.333s;animation-timing-function:step-end;animation-fill-mode:both}
 .item[hidden]{display:none}
 @keyframes wipeA{0%{clip-path:inset(0 100% 0 0)}25%{clip-path:inset(0 56.25% 0 0)}50%{clip-path:inset(0 25% 0 0)}75%{clip-path:inset(0 6.25% 0 0)}100%{clip-path:inset(0 0 0 0)}}
 @keyframes wipeB{0%{clip-path:inset(0 100% 0 0)}25%{clip-path:inset(0 56.25% 0 0)}50%{clip-path:inset(0 25% 0 0)}75%{clip-path:inset(0 6.25% 0 0)}100%{clip-path:inset(0 0 0 0)}}
 @media (prefers-reduced-motion:reduce){.ind.anim{transition:none}.item{animation:none !important}}
-@media (max-width:640px){.row,.filter{grid-template-columns:1fr;gap:4px}.date{padding-top:0}.title{font-size:36px}}
+@media (max-width:640px){.row,.filter{grid-template-columns:1fr;gap:4px}.date{padding-top:0}}
 </style>
 <script>
 const ALL = 'すべて'

@@ -11,7 +11,7 @@ const { p } = Astro.props
 <section class="head">
   <p class="sub small"><a class="u sub" href="/projects">プロジェクト</a> / {p.slug}</p>
   <h1 class="title">{p.title}</h1>
-  <p style="font-size: 20px">{p.summary}</p>
+  <p style="font-size: var(--fs-lead)">{p.summary}</p>
 </section>
 
 <!-- 左は本文とリンク、右は状態〜更新とこのページ。右カラムはスクロールしても横に残る。
@@ -64,9 +64,9 @@ const { p } = Astro.props
 
 <style>
 .head{display:flex;flex-direction:column;gap:12px}
-.title{font-size:48px;line-height:1.2}
+.title{font-size:var(--fs-h1);line-height:1.2}
 .meta{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:8px 16px}
-.meta dt{color:var(--sub);font-size:14px;padding-top:3px}
+.meta dt{color:var(--sub);font-size:var(--fs-small);padding-top:3px}
 .meta dd a{overflow-wrap:anywhere}
 .meta ul{display:flex;flex-direction:column;gap:8px}
 .stack{grid-template-columns:minmax(0,1fr);gap:4px}
@@ -74,11 +74,11 @@ const { p } = Astro.props
 .side-page :global(.copy-slot){margin-left:0}
 .back{display:inline-flex;align-items:center;gap:.4em}
 .icon{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.src{color:var(--sub);font-size:14px;margin-left:.5em;white-space:nowrap}
+.src{color:var(--sub);font-size:var(--fs-small);margin-left:.5em;white-space:nowrap}
 .detail{display:grid;grid-template-columns:minmax(0,680px) minmax(0,1fr);column-gap:80px;align-items:start}
 .main{display:flex;flex-direction:column;gap:48px}
 .body{display:flex;flex-direction:column;gap:24px}
-.body :global(h2){font-size:24px;line-height:1.35;margin-top:24px}
+.body :global(h2){font-size:var(--fs-h3);line-height:1.35;margin-top:24px}
 .body :global(ol){padding-left:1.5em}
 .body :global(ul){list-style:disc;padding-left:1.5em}
 .body :global(pre){overflow-x:auto;font-size:.9375em}
@@ -93,9 +93,8 @@ figure{margin:8px 0;display:flex;flex-direction:column;gap:8px}
 :global(.js) .frame img.loaded{animation:imgIn .333s step-end forwards}
 @keyframes imgIn{0%{opacity:0}25%{opacity:.4375}50%{opacity:.75}75%{opacity:.9375}100%{opacity:1}}
 @media (prefers-reduced-motion:reduce){:global(.js) .frame img.loaded{animation:none;opacity:1}}
-figcaption{color:var(--sub);font-size:14px}
+figcaption{color:var(--sub);font-size:var(--fs-small)}
 @media (max-width:1080px){.detail{grid-template-columns:minmax(0,1fr);row-gap:48px}.side{display:contents}.side-meta{order:-1}.main{order:0}.side-page{order:1}}
-@media (max-width:640px){.title{font-size:36px}}
 </style>
 <script>
 // 本物の画像が届いたら重ねる
