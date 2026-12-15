@@ -48,13 +48,14 @@ function startTime() {
   return r
 }
 
-// 引っぱる：触れたところだけが、もちのように引きのばされ、離れるとぷるんと揺れながら戻る。
-// マスごとに「ずれ」と「ずれの速さ」を持ち、ポインタが動いた分を近くのマスの速さに足す。
-// ずれはバネで元へ戻り、となりのマスへ少しずつ伝わる（波の式）ので、引いた跡が流体のように広がって揺れる。
+// 引っぱる：触れたところが先に引きのばされ、遅れて全体がそこへ追いつき、伸びた形は揺れながら元に戻る。
+// 全体のずれ（g）は、動いた分の合計（gx・gyの目標）へ1コマ8%ずつ追いつく。
+// 触れたところの先行分はマスごとの「ずれ」で持ち、バネで0へ戻りながら、となりのマスへ少しずつ伝わる（波の式）。
+// 全体が追いつくのと先行分が戻るのがほぼ同じ速さなので、触れたところは引いた位置に留まり、ほかが後からついてくる。
 // 位置はどちらも画面の上の座標で見る。スマホではスクロールを止めず（passiveで見るだけ）、スクロールで指が画面の上を動いた分も効く。
 // マウスはホイールでスクロールしただけでは動かない
 const R = 84 // 触れたところから効く半径（px）
-const flow = { cols: 0, rows: 0, dx: null, dy: null, vx: null, vy: null, last: null, moves: [] }
+const flow = { cols: 0, rows: 0, dx: null, dy: null, vx: null, vy: null, last: null, moves: [], gx: 0, gy: 0, tx: 0, ty: 0 }
 const grab = (x, y) => { flow.last = [x, y] }
 function drag(x, y) {
   if (!flow.last) return
@@ -72,23 +73,26 @@ function stepFlow() {
   if (flow.moves.length) {
     const rect = kv.getBoundingClientRect(), rc = Math.ceil(R / CELL)
     for (const [x, y, mx, my] of flow.moves) {
+      flow.tx += mx; flow.ty += my
       const ci = Math.round((x - rect.left) / CELL), cj = Math.round((y - rect.top) / CELL)
       for (let j = Math.max(0, cj - rc); j <= Math.min(rows - 1, cj + rc); j++) for (let i = Math.max(0, ci - rc); i <= Math.min(cols - 1, ci + rc); i++) {
         const d2 = ((i - ci) ** 2 + (j - cj) ** 2) * CELL * CELL / (R * R)
         if (d2 >= 1) continue
-        const f = (1 - d2) ** 2 * 0.35
-        vx[j * cols + i] += mx * f
-        vy[j * cols + i] += my * f
+        const f = (1 - d2) ** 2, q = j * cols + i
+        dx[q] += mx * f; dy[q] += my * f
+        vx[q] += mx * f * 0.15; vy[q] += my * f * 0.15
       }
     }
     flow.moves.length = 0
   }
+  flow.gx += (flow.tx - flow.gx) * 0.08
+  flow.gy += (flow.ty - flow.gy) * 0.08
   // バネで戻す・となりへ伝える・減衰させる
   for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
     const q = j * cols + i
     const l = i ? q - 1 : q, r = i < cols - 1 ? q + 1 : q, u = j ? q - cols : q, d = j < rows - 1 ? q + cols : q
-    vx[q] = (vx[q] + 0.12 * (dx[l] + dx[r] + dx[u] + dx[d] - 4 * dx[q]) - 0.06 * dx[q]) * 0.86
-    vy[q] = (vy[q] + 0.12 * (dy[l] + dy[r] + dy[u] + dy[d] - 4 * dy[q]) - 0.06 * dy[q]) * 0.86
+    vx[q] = (vx[q] + 0.12 * (dx[l] + dx[r] + dx[u] + dx[d] - 4 * dx[q]) - 0.12 * dx[q]) * 0.8
+    vy[q] = (vy[q] + 0.12 * (dy[l] + dy[r] + dy[u] + dy[d] - 4 * dy[q]) - 0.12 * dy[q]) * 0.8
   }
   for (let q = 0; q < N; q++) {
     dx[q] = Math.max(-90, Math.min(90, dx[q] + vx[q]))
@@ -113,7 +117,7 @@ function drawKV() {
   ctx.clearRect(0, 0, w, h)
   for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
     const q = j * cols + i, sx = flow.dx && flow.cols === cols ? flow.dx[q] : 0, sy = flow.dy && flow.cols === cols ? flow.dy[q] : 0
-    const x = ox + i * CELL, y = oy + j * CELL, th = bayer(i, j), px = (x - sx) / k, py = (y - sy) / k
+    const x = ox + i * CELL, y = oy + j * CELL, th = bayer(i, j), px = (x - flow.gx - sx) / k, py = (y - flow.gy - sy) / k
     const n = field(px, py, t), I = lit(n)
     if (0.2 + I * 0.95 <= th) continue
     ctx.fillStyle = I > 0.6 && th > 1.45 - I ? c.glint : I > 0.18 ? holo(n * 4 + px / 900 + (1 - I) * 1.6, tone, c.holoL) : c.base
