@@ -27,7 +27,8 @@ code,.copy-target{font-size:.9375em}
 @media (hover:hover){.u:hover{color:var(--sub)}}
 @media (hover:none){.u:active{color:var(--sub)}}
 /* ［コピー］は文の直後に置く。押すと［コピーしました］に変わるので、外側の枠で長いほうの幅を取っておき、折り返しが変わらないようにする。押せる高さは上下の余白で44px確保し、行の高さには影響させない */
-.copy-slot{display:inline-block;min-width:9em;margin-left:.5em}
+.copy-slot{display:inline-block;min-width:9em}
+.copy-gap{word-spacing:.25em}
 .copy{display:inline-block;border:0;background:none;color:var(--fg);font-weight:375;padding:12px 0;margin:-12px 0;cursor:pointer;white-space:nowrap}
 .copy:focus-visible{color:var(--sub)}
 @media (hover:hover){.copy:hover{color:var(--sub)}}

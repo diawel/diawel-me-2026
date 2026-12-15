@@ -1,5 +1,5 @@
 ---
-// ［コピー］。押すと text をコピーする。塗るのは同じ段落（p・li・dd）の中の .copy-target
+// ［コピー］。前の文との間は普通の空白（折り返して行頭に来たときは消える）。押すと text をコピーする。塗るのは同じ段落（p・li・dd）の中の .copy-target
 const { text } = Astro.props
 ---
-<span class="copy-slot"><button class="copy" type="button" data-copy={text} aria-label="コピー">[コピー<span aria-hidden="true"><span class="ch"><span>し</span></span><span class="ch"><span>ま</span></span><span class="ch"><span>し</span></span><span class="ch"><span>た</span></span></span>]</button></span>
+<span class="copy-gap">{' '}</span><span class="copy-slot"><button class="copy" type="button" data-copy={text} aria-label="コピー">[コピー<span aria-hidden="true"><span class="ch"><span>し</span></span><span class="ch"><span>ま</span></span><span class="ch"><span>し</span></span><span class="ch"><span>た</span></span></span>]</button></span>
