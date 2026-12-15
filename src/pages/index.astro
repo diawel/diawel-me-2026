@@ -40,9 +40,9 @@ const pinned = site.projects.filter((p) => p.pinned)
         <a class="row" href={`/projects/${p.slug}`}>
           <div class="tile-box" aria-hidden="true"><canvas></canvas></div>
           <div class="card-text">
-            <p class="sub small">{p.updatedLabel} 更新 ・ {p.tags.join(' / ')}</p>
             <h3 class="card-title">{p.title}</h3>
-            <p>{p.summary}</p>
+            <p class="card-summary">{p.summary}</p>
+            <p class="card-meta sub small">{p.updatedLabel} 更新 ・ {p.tags.join(' / ')}</p>
           </div>
         </a>
       </li>
@@ -88,12 +88,16 @@ const pinned = site.projects.filter((p) => p.pinned)
 .tile-box canvas{display:block;width:100%;height:100%}
 .card-text{display:flex;flex-direction:column;gap:6px;min-width:0}
 .card-title{font-size:24px;line-height:1.35}
+/* 行数は固定：タイトル1行・説明2行。超えた分は…で省く（短くても行の高さは取らない） */
+.card-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-summary{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+.card-meta{margin-top:4px}
 .list{display:flex;flex-direction:column;gap:4px}
 .act{display:grid;grid-template-columns:5em minmax(0,1fr);align-items:start;gap:8px}
 .act .u{justify-self:start}
 /* 2列にすると3枚目が余るので、3列から1列へ飛ぶ */
 /* 1列ではアイコンを左に、テキストはすべて右の列で左をそろえる */
 /* 文字も詰めて、タイトルが少し長くなっても崩れないように（noteの一覧くらいの大きさ） */
-@media (max-width:760px){.cards{grid-template-columns:1fr;gap:40px}.row{flex-direction:row;align-items:flex-start;gap:16px}.tile-box{width:72px;height:72px}.card-text{gap:4px}.card-text .small{font-size:12px}.card-title{font-size:18px;line-height:1.4}.card-text>p:last-child{font-size:14px}}
+@media (max-width:760px){.cards{grid-template-columns:minmax(0,1fr);gap:40px}.row{flex-direction:row;align-items:flex-start;gap:16px}.tile-box{width:72px;height:72px}.card-text{gap:4px}.card-meta{font-size:12px;margin-top:2px}.card-title{font-size:18px;line-height:1.4}.card-summary{font-size:14px}}
 </style>
 <script>import '../scripts/top.js'</script>
