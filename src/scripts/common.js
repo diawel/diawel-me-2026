@@ -15,6 +15,9 @@ document.addEventListener('touchstart', () => {}, { passive: true })
 function fillTo(t, on) {
   const now = parseFloat(getComputedStyle(t).backgroundSize) / 100 || 0
   t.getAnimations().forEach((a) => a.cancel())
+  // 左から伸びて、右へ抜ける。途中で折り返したときは跳ばないよう、空か満タンのときだけ向きを替える
+  if (now === 0) t.style.backgroundPosition = '0 0'
+  else if (now === 1 && !on) t.style.backgroundPosition = '100% 0'
   t.style.backgroundSize = `${on * 100}% 100%`
   const steps = on ? [0.4375, 0.75, 0.9375, 1].filter((v) => v > now) : [0.5625, 0.25, 0.0625, 0].filter((v) => v < now)
   if (!steps.length || reduce.matches) return
