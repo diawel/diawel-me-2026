@@ -30,53 +30,46 @@ function noise(x, y) {
 
 // ---- KV：巨大なノイズの一部が見えている。ノイズは右へゆっくり流れ、細かい層は少し速く流れて形がゆっくり変わる ----
 const kv = document.getElementById('kv')
+// ノイズの大きさは、KVの幅が1104pxのときを基準に幅に比例させる。狭い画面でも同じ数の山と谷が入り、灰色一面になりにくい
+const BASE = 1104
+const scale = () => (kv ? kv.clientWidth / BASE : 1)
+// x・yは基準の幅での座標
 const field = (x, y, t) => 0.65 * noise((x - t * 1.1) / 520, y / 520) + 0.35 * noise((x - t * 1.8) / 230 + 5.2, y / 230 + 1.3)
 const lit = (n) => { const s = Math.max(0, Math.min(1, (n - 0.42) / 0.3)); return s * s * (3 - 2 * s) }
-// 幅が狭いとノイズの暗いところだけが見えて、灰色一面から始まることがある。
-// 開くたびにランダムな時刻を選び、そこから見えている範囲の3割以上に光が入る時刻まで進めて始める
+// 開くたびにランダムな時刻から始める。光がほとんど見えない時刻に当たったときだけ、3割以上に光が入るところまで進める
 function startTime() {
   if (!kv) return 0
-  const w = kv.clientWidth, h = kv.clientHeight, r = Math.floor(Math.random() * 20000)
+  const k = scale(), w = kv.clientWidth / k, h = kv.clientHeight / k, r = Math.floor(Math.random() * 20000)
   for (let t0 = r; t0 < r + 20000; t0 += 40) {
     let on = 0, all = 0
     for (let y = 0; y < h; y += 24) for (let x = 0; x < w; x += 24, all++) if (lit(field(x, y, t0)) > 0.18) on++
     if (on >= all * 0.3) return t0
   }
-  return 0
+  return r
 }
 
-// 引っぱる：マウスを上で動かすか、指を置いたまま動かすと、模様がその分だけついてくる。離すと勢いが残り、だんだん元の流れに戻る。
-// スマホではスクロールを止めない。passiveで指の動きを見るだけなので、縦に流すとページと一緒に動いて模様はほぼ動かず、
-// 横に動いた分だけが効く（pageX・pageYはスクロールしても指とページが一緒に動く限り変わらない）
-const pull = { x: 0, y: 0, vx: 0, vy: 0, ax: 0, ay: 0, held: false, last: null }
-function grab(x, y) { pull.held = true; pull.last = [x, y]; pull.ax = pull.ay = 0 }
+// 引っぱる：マウスを上で動かすか、指を置いたまま動かすと、模様が遅れて重たそうについてくる。
+// 位置はどちらも画面の上の座標で見る。スマホではスクロールを止めず（passiveで見るだけ）、スクロールで指が画面の上を動いた分も効く。
+// マウスはホイールでスクロールしただけでは動かない
+const pull = { x: 0, y: 0, tx: 0, ty: 0, last: null }
+const grab = (x, y) => { pull.last = [x, y] }
 function drag(x, y) {
-  if (!pull.held) return
-  pull.ax += x - pull.last[0]
-  pull.ay += y - pull.last[1]
+  if (!pull.last) return
+  pull.tx += x - pull.last[0]
+  pull.ty += y - pull.last[1]
   pull.last = [x, y]
 }
-function release() { pull.held = false }
+const release = () => { pull.last = null }
+// 目標との差を1コマで1割ずつ詰める（12fpsで、7割ほど追いつくのに約1秒）
 function stepPull() {
-  // 離す直前のコマで動いた分も使う（そのコマの動きが離したあとの勢いになる）
-  if (pull.held || pull.ax || pull.ay) {
-    pull.x += pull.ax; pull.y += pull.ay
-    // 勢いは1コマ4マスまで（勢いよく払っても、光が画面の外へ飛んでいかないように）
-    const cap = (v) => Math.max(-24, Math.min(24, v))
-    pull.vx = cap(pull.ax); pull.vy = cap(pull.ay); pull.ax = pull.ay = 0
-    return
-  } else {
-    pull.vx *= 0.8; pull.vy *= 0.8
-  }
-  pull.x += pull.vx; pull.y += pull.vy
+  pull.x += (pull.tx - pull.x) * 0.1
+  pull.y += (pull.ty - pull.y) * 0.1
 }
 if (kv && !reduce) {
-  kv.addEventListener('touchstart', (e) => grab(e.touches[0].pageX, e.touches[0].pageY), { passive: true })
-  kv.addEventListener('touchmove', (e) => drag(e.touches[0].pageX, e.touches[0].pageY), { passive: true })
+  kv.addEventListener('touchstart', (e) => grab(e.touches[0].clientX, e.touches[0].clientY), { passive: true })
+  kv.addEventListener('touchmove', (e) => drag(e.touches[0].clientX, e.touches[0].clientY), { passive: true })
   kv.addEventListener('touchend', release, { passive: true })
   kv.addEventListener('touchcancel', release, { passive: true })
-  // マウスは押さなくても、上を動かすだけで模様がついてくる
-  // （画面上の位置で見る。ホイールでスクロールしただけでは模様は動かない）
   kv.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && grab(e.clientX, e.clientY))
   kv.addEventListener('pointermove', (e) => e.pointerType === 'mouse' && drag(e.clientX, e.clientY))
   kv.addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && release())
@@ -84,12 +77,12 @@ if (kv && !reduce) {
 
 function drawKV() {
   if (!kv) return
-  const { ctx, w, h } = fit(kv), c = theme(), tone = t / 480
+  const { ctx, w, h } = fit(kv), c = theme(), tone = t / 480, k = scale()
   const cols = Math.floor(w / CELL), rows = Math.floor(h / CELL)
   const ox = Math.floor((w - cols * CELL) / 2), oy = Math.floor((h - rows * CELL) / 2)
   ctx.clearRect(0, 0, w, h)
   for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
-    const x = ox + i * CELL, y = oy + j * CELL, th = bayer(i, j), px = x - pull.x, py = y - pull.y
+    const x = ox + i * CELL, y = oy + j * CELL, th = bayer(i, j), px = (x - pull.x) / k, py = (y - pull.y) / k
     const n = field(px, py, t), I = lit(n)
     if (0.2 + I * 0.95 <= th) continue
     ctx.fillStyle = I > 0.6 && th > 1.45 - I ? c.glint : I > 0.18 ? holo(n * 4 + px / 900 + (1 - I) * 1.6, tone, c.holoL) : c.base
