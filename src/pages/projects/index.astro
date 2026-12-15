@@ -58,17 +58,12 @@ const filters = [
 /* 選んでいる［ ］の後ろに、コピーと同じ色のブロックを1つだけ置く。選び直すと、幅を変えながら新しい選択まで4コマで移る */
 .chips{position:relative;isolation:isolate;display:flex;flex-wrap:wrap;gap:4px 24px}
 .chip{border:0;background:none;padding:10px 0;margin:-10px 0;cursor:pointer;color:var(--fg);white-space:nowrap}
-@media (hover:hover){.chip:hover{color:var(--sub)}}
-@media (hover:none){.chip:active{color:var(--sub)}}
 /* 位置と幅を1つの transform（移動＋拡大）で動かす */
 .ind{position:absolute;left:0;top:0;width:1px;height:1px;transform-origin:0 0;z-index:-1;background:var(--fill);pointer-events:none;visibility:hidden}
 .ind.on{visibility:visible}
 .ind.anim{transition:transform .333s linear(0, 0 25%, .4375 25%, .4375 50%, .75 50%, .75 75%, .9375 75%, .9375 100%, 1 100%)}
 .rows{display:flex;flex-direction:column}
 .row{display:grid;grid-template-columns:6em minmax(0,1fr);gap:8px 16px;padding:16px 0;outline-offset:4px}
-.row:hover,.row:active{color:var(--fg)}
-@media (hover:hover){.row:hover .t{color:var(--sub)}}
-@media (hover:none){.row:active .t{color:var(--sub)}}
 .date{color:var(--sub);font-variant-numeric:tabular-nums;font-size:14px;padding-top:6px}
 .row-text{display:flex;flex-direction:column;gap:4px;min-width:0}
 .name{font-size:24px;line-height:1.35}

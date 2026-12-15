@@ -7,9 +7,11 @@
 h1,h2,h3,h4,h5,h6,b,strong,th{font-weight:540}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:'Source Sans 3 adj','BIZ UDPGothic',sans-serif;font-weight:375;line-height:1.7;-webkit-font-smoothing:antialiased}
 a{color:var(--fg);text-decoration:none}
-/* 触れたときの灰色：マウスでは:hover、スマホでは押している間（:active）。スマホの:hoverは押した後も残ってフォーカスと見分けがつかないため */
-@media (hover:hover){a:hover{color:var(--sub)}}
-@media (hover:none){a:active{color:var(--sub)}}
+/* 触れたときは、色を変えずに全体を薄くする（アイコンやロゴも一緒に薄くなる）。マウスでは:hover、スマホでは押している間（:active）。
+   スマホの:hoverは押した後も残ってフォーカスと見分けがつかないため */
+@media (hover:hover){a:hover,.copy:hover,.chip:hover{opacity:.6}}
+@media (hover:none){a:active,.copy:active,.chip:active{opacity:.6}}
+.copy:focus-visible{opacity:.6}
 html{-webkit-tap-highlight-color:transparent}
 h1,h2,h3,p,ul,ol,pre,dl,dd{margin:0}
 ul{padding:0;list-style:none}
@@ -22,17 +24,12 @@ code,.copy-target{font-size:.9375em}
 .page{max-width:1104px;margin:0 auto;padding:40px 24px 64px;display:flex;flex-direction:column;gap:72px}
 .site-head{display:flex;justify-content:space-between;align-items:baseline}
 .site-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;color:var(--sub);font-size:14px}
-/* ページを移動するリンクは下線、その場で動くものは［ ］。どちらも触れると灰色 */
+/* ページを移動するリンクは下線、その場で動くものは［ ］。どちらも触れると薄くなる */
 .u{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
-@media (hover:hover){.u:hover{color:var(--sub)}}
-@media (hover:none){.u:active{color:var(--sub)}}
 /* ［コピー］は文の直後に置く。押すと［コピーしました］に変わるので、外側の枠で長いほうの幅を取っておき、折り返しが変わらないようにする。押せる高さは上下の余白で44px確保し、行の高さには影響させない */
 .copy-slot{display:inline-block;min-width:9em}
 .copy-gap{word-spacing:.25em}
 .copy{display:inline-block;border:0;background:none;color:var(--fg);font-weight:375;padding:12px 0;margin:-12px 0;cursor:pointer;white-space:nowrap}
-.copy:focus-visible{color:var(--sub)}
-@media (hover:hover){.copy:hover{color:var(--sub)}}
-@media (hover:none){.copy:active{color:var(--sub)}}
 /* [コピー]→[コピーしました]：「]」を減速の段（44%→75%→94%→100%）で4文字ぶん右へ送り、「]」が通り過ぎたコマで「しました」の各文字を置く。戻りは逆（12fps・4コマ） */
 .copy{--cx:-.15em;--cy:0em}
 .copy .ch{display:inline-block;width:0}
