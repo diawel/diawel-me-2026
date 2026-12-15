@@ -94,8 +94,8 @@ function stepFlow() {
   for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
     const q = j * cols + i
     const l = i ? q - 1 : q, r = i < cols - 1 ? q + 1 : q, u = j ? q - cols : q, d = j < rows - 1 ? q + cols : q
-    vx[q] = (vx[q] + 0.12 * (dx[l] + dx[r] + dx[u] + dx[d] - 4 * dx[q]) - 0.03 * dx[q]) * 0.85
-    vy[q] = (vy[q] + 0.12 * (dy[l] + dy[r] + dy[u] + dy[d] - 4 * dy[q]) - 0.03 * dy[q]) * 0.85
+    vx[q] = (vx[q] + 0.12 * (dx[l] + dx[r] + dx[u] + dx[d] - 4 * dx[q]) - 0.012 * dx[q]) * 0.85
+    vy[q] = (vy[q] + 0.12 * (dy[l] + dy[r] + dy[u] + dy[d] - 4 * dy[q]) - 0.012 * dy[q]) * 0.85
   }
   for (let q = 0; q < N; q++) {
     dx[q] = Math.max(-90, Math.min(90, dx[q] + vx[q]))
