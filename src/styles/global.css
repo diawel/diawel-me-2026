@@ -10,11 +10,11 @@
 h1,h2,h3,h4,h5,h6,b,strong,th{font-weight:540}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:'Source Sans 3 adj','BIZ UDPGothic',sans-serif;font-size:var(--fs-body);font-weight:375;line-height:1.7;-webkit-font-smoothing:antialiased}
 a{color:var(--fg);text-decoration:none}
-/* 触れたときは、色を変えずに全体を薄くする（アイコンやロゴも一緒に薄くなる）。マウスでは:hover、スマホでは押している間（:active）。
+/* 触れたときは、色を変えずに全体を一瞬で薄くし、離すと4コマで戻す（アイコンやロゴも一緒に薄くなる）。マウスでは:hover、スマホでは押している間（:active）。
    スマホの:hoverは押した後も残ってフォーカスと見分けがつかないため */
-@media (hover:hover){a:hover,.copy:hover,.chip:hover{opacity:.6}}
-@media (hover:none){a:active,.copy:active,.chip:active{opacity:.6}}
-.copy:focus-visible{opacity:.6}
+@media (hover:hover){a:hover,.copy:hover,.chip:hover{opacity:.6;transition:none}}
+@media (hover:none){a:active,.copy:active,.chip:active{opacity:.6;transition:none}}
+.copy:focus-visible{opacity:.6;transition:none}
 a,.copy,.chip{transition:opacity .333s linear(0, 0 25%, .4375 25%, .4375 50%, .75 50%, .75 75%, .9375 75%, .9375 100%, 1 100%)}
 @media (prefers-reduced-motion:reduce){a,.copy,.chip{transition:none}}
 html{-webkit-tap-highlight-color:transparent}
