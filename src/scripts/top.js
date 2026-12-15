@@ -48,22 +48,52 @@ function startTime() {
   return r
 }
 
-// 引っぱる：マウスを上で動かすか、指を置いたまま動かすと、模様が遅れて重たそうについてくる。
+// 引っぱる：触れたところだけが、もちのように引きのばされ、離れるとぷるんと揺れながら戻る。
+// マスごとに「ずれ」と「ずれの速さ」を持ち、ポインタが動いた分を近くのマスの速さに足す。
+// ずれはバネで元へ戻り、となりのマスへ少しずつ伝わる（波の式）ので、引いた跡が流体のように広がって揺れる。
 // 位置はどちらも画面の上の座標で見る。スマホではスクロールを止めず（passiveで見るだけ）、スクロールで指が画面の上を動いた分も効く。
 // マウスはホイールでスクロールしただけでは動かない
-const pull = { x: 0, y: 0, tx: 0, ty: 0, last: null }
-const grab = (x, y) => { pull.last = [x, y] }
+const R = 84 // 触れたところから効く半径（px）
+const flow = { cols: 0, rows: 0, dx: null, dy: null, vx: null, vy: null, last: null, moves: [] }
+const grab = (x, y) => { flow.last = [x, y] }
 function drag(x, y) {
-  if (!pull.last) return
-  pull.tx += x - pull.last[0]
-  pull.ty += y - pull.last[1]
-  pull.last = [x, y]
+  if (!flow.last) return
+  flow.moves.push([x, y, x - flow.last[0], y - flow.last[1]])
+  flow.last = [x, y]
 }
-const release = () => { pull.last = null }
-// 目標との差を1コマで1割ずつ詰める（12fpsで、7割ほど追いつくのに約1秒）
-function stepPull() {
-  pull.x += (pull.tx - pull.x) * 0.1
-  pull.y += (pull.ty - pull.y) * 0.1
+const release = () => { flow.last = null }
+function stepFlow() {
+  const cols = Math.floor(kv.clientWidth / CELL), rows = Math.floor(kv.clientHeight / CELL), N = cols * rows
+  if (cols !== flow.cols || rows !== flow.rows) {
+    Object.assign(flow, { cols, rows, dx: new Float32Array(N), dy: new Float32Array(N), vx: new Float32Array(N), vy: new Float32Array(N) })
+  }
+  const { dx, dy, vx, vy } = flow
+  // ポインタが動いた分を、近いマスほど強く足す
+  if (flow.moves.length) {
+    const rect = kv.getBoundingClientRect(), rc = Math.ceil(R / CELL)
+    for (const [x, y, mx, my] of flow.moves) {
+      const ci = Math.round((x - rect.left) / CELL), cj = Math.round((y - rect.top) / CELL)
+      for (let j = Math.max(0, cj - rc); j <= Math.min(rows - 1, cj + rc); j++) for (let i = Math.max(0, ci - rc); i <= Math.min(cols - 1, ci + rc); i++) {
+        const d2 = ((i - ci) ** 2 + (j - cj) ** 2) * CELL * CELL / (R * R)
+        if (d2 >= 1) continue
+        const f = (1 - d2) ** 2 * 0.35
+        vx[j * cols + i] += mx * f
+        vy[j * cols + i] += my * f
+      }
+    }
+    flow.moves.length = 0
+  }
+  // バネで戻す・となりへ伝える・減衰させる
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+    const q = j * cols + i
+    const l = i ? q - 1 : q, r = i < cols - 1 ? q + 1 : q, u = j ? q - cols : q, d = j < rows - 1 ? q + cols : q
+    vx[q] = (vx[q] + 0.12 * (dx[l] + dx[r] + dx[u] + dx[d] - 4 * dx[q]) - 0.06 * dx[q]) * 0.86
+    vy[q] = (vy[q] + 0.12 * (dy[l] + dy[r] + dy[u] + dy[d] - 4 * dy[q]) - 0.06 * dy[q]) * 0.86
+  }
+  for (let q = 0; q < N; q++) {
+    dx[q] = Math.max(-90, Math.min(90, dx[q] + vx[q]))
+    dy[q] = Math.max(-90, Math.min(90, dy[q] + vy[q]))
+  }
 }
 if (kv && !reduce) {
   kv.addEventListener('touchstart', (e) => grab(e.touches[0].clientX, e.touches[0].clientY), { passive: true })
@@ -82,7 +112,8 @@ function drawKV() {
   const ox = Math.floor((w - cols * CELL) / 2), oy = Math.floor((h - rows * CELL) / 2)
   ctx.clearRect(0, 0, w, h)
   for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
-    const x = ox + i * CELL, y = oy + j * CELL, th = bayer(i, j), px = (x - pull.x) / k, py = (y - pull.y) / k
+    const q = j * cols + i, sx = flow.dx && flow.cols === cols ? flow.dx[q] : 0, sy = flow.dy && flow.cols === cols ? flow.dy[q] : 0
+    const x = ox + i * CELL, y = oy + j * CELL, th = bayer(i, j), px = (x - sx) / k, py = (y - sy) / k
     const n = field(px, py, t), I = lit(n)
     if (0.2 + I * 0.95 <= th) continue
     ctx.fillStyle = I > 0.6 && th > 1.45 - I ? c.glint : I > 0.18 ? holo(n * 4 + px / 900 + (1 - I) * 1.6, tone, c.holoL) : c.base
@@ -117,7 +148,7 @@ function drawTile(tile) {
 
 t = startTime()
 function tick() {
-  stepPull()
+  if (kv && !reduce) stepFlow()
   drawKV()
   tiles.forEach(drawTile)
   t += 1
