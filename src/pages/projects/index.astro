@@ -101,7 +101,9 @@ function place() {
   for (const g of groups) {
     const ind = g.querySelector<HTMLElement>('.ind')!
     const sel = g.querySelector<HTMLElement>(`.chip[aria-pressed="true"] .sel`)!
-    ind.style.transform = `translate(${sel.offsetLeft}px, ${sel.offsetTop}px) scale(${sel.offsetWidth}, ${sel.offsetHeight})`
+    // 帯の高さはコピーの帯（等幅の字の高さ＝字の大きさの7/6）にそろえ、字の行の中央に置く
+    const h = (parseFloat(getComputedStyle(sel).fontSize) * 7) / 6, top = sel.offsetTop + (sel.offsetHeight - h) / 2
+    ind.style.transform = `translate(${sel.offsetLeft}px, ${top}px) scale(${sel.offsetWidth}, ${h})`
     if (!ind.classList.contains('on')) {
       ind.classList.add('on')
       void ind.offsetWidth
