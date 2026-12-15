@@ -63,4 +63,3 @@ code,.copy-target{font-size:.9375em}
 .copy-target{background:linear-gradient(var(--fill),var(--fill)) no-repeat 0 0/0% 100%;-webkit-box-decoration-break:slice;box-decoration-break:slice}
 /* ページの遷移：JSが動くときだけ、入ってくるページを描く前に隠しておく（head の小さなスクリプトが印を付ける） */
 html.entering .page{opacity:0}
-@media (max-width:640px){.hero-name{font-size:64px !important}}

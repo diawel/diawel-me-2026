@@ -92,12 +92,14 @@ const pinned = site.projects.filter((p) => p.pinned)
 .card-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card-summary{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
 .card-meta{margin-top:4px}
-.list{display:flex;flex-direction:column;gap:4px}
+.list{display:flex;flex-direction:column;gap:10px}
 .act{display:grid;grid-template-columns:5em minmax(0,1fr);align-items:start;gap:8px}
 .act .u{justify-self:start}
 /* 2列にすると3枚目が余るので、3列から1列へ飛ぶ */
 /* 1列ではアイコンを左に、テキストはすべて右の列で左をそろえる */
 /* 文字も詰めて、タイトルが少し長くなっても崩れないように（noteの一覧くらいの大きさ） */
-@media (max-width:760px){.cards{grid-template-columns:minmax(0,1fr);gap:40px}.row{flex-direction:row;align-items:flex-start;gap:16px}.tile-box{width:72px;height:72px}.card-text{gap:4px}.card-meta{font-size:12px;margin-top:2px}.card-title{font-size:18px;line-height:1.4}.card-summary{font-size:14px}}
+/* 狭くなる順に2段階。まずロゴとカードの字を小さくし（3列のまま）、もっと狭いと1列にしてアイコンを左に置く */
+@media (max-width:960px){.hero-name{font-size:64px}.card-text{gap:4px}.card-meta{font-size:12px;margin-top:2px}.card-title{font-size:18px;line-height:1.4}.card-summary{font-size:14px}}
+@media (max-width:640px){.cards{grid-template-columns:minmax(0,1fr);gap:40px}.row{flex-direction:row;align-items:flex-start;gap:16px}.tile-box{width:72px;height:72px}}
 </style>
 <script>import '../scripts/top.js'</script>
