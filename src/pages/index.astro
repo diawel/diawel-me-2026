@@ -81,9 +81,6 @@ const pinned = site.projects.filter((p) => p.pinned)
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:72px clamp(48px,7vw,80px)}
 .card{position:relative}
 .row{position:relative;display:flex;flex-direction:column;gap:20px}
-.row:hover,.row:active{color:var(--fg)}
-@media (hover:hover){.row:hover .card-title{color:var(--sub)}}
-@media (hover:none){.row:active .card-title{color:var(--sub)}}
 .tile-box{flex:none;width:120px;height:120px}
 .tile-box canvas{display:block;width:100%;height:100%}
 .card-text{display:flex;flex-direction:column;gap:6px;min-width:0}
@@ -98,8 +95,8 @@ const pinned = site.projects.filter((p) => p.pinned)
 /* 2列にすると3枚目が余るので、3列から1列へ飛ぶ */
 /* 1列ではアイコンを左に、テキストはすべて右の列で左をそろえる */
 /* 文字も詰めて、タイトルが少し長くなっても崩れないように（noteの一覧くらいの大きさ） */
-/* 狭くなる順に2段階。まずロゴとカードの字を小さくし（3列のまま）、もっと狭いと1列にしてアイコンを左に置く */
-@media (max-width:960px){.hero-name{font-size:64px}.card-text{gap:4px}.card-meta{font-size:12px;margin-top:2px}.card-title{font-size:18px;line-height:1.4}.card-summary{font-size:14px}}
+/* 狭くなる順に2段階。まずロゴとカードの字とアイコンを小さくし（3列のまま）、もっと狭いと1列にしてアイコンを左に置く */
+@media (max-width:960px){.hero-name{font-size:64px}.tile-box{width:84px;height:84px}.card-text{gap:4px}.card-meta{font-size:12px;margin-top:2px}.card-title{font-size:18px;line-height:1.4}.card-summary{font-size:14px}}
 @media (max-width:640px){.cards{grid-template-columns:minmax(0,1fr);gap:40px}.row{flex-direction:row;align-items:flex-start;gap:16px}.tile-box{width:72px;height:72px}}
 </style>
 <script>import '../scripts/top.js'</script>
