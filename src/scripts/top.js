@@ -49,7 +49,7 @@ function startTime() {
 }
 
 // 引っぱる：触れたところが先に引きのばされ、遅れて全体がそこへ追いつき、伸びた形は揺れながら元に戻る。
-// 全体のずれ（g）は、動いた分の合計（gx・gyの目標）へ1コマ8%ずつ追いつく。
+// 全体のずれ（g）は、動いた分の合計（gx・gyの目標）へ1コマ3%ずつ追いつく（約3秒でほぼ追いつく）。
 // 触れたところの先行分はマスごとの「ずれ」で持ち、バネで0へ戻りながら、となりのマスへ少しずつ伝わる（波の式）。
 // 全体が追いつくのと先行分が戻るのがほぼ同じ速さなので、触れたところは引いた位置に留まり、ほかが後からついてくる。
 // 位置はどちらも画面の上の座標で見る。スマホではスクロールを止めず（passiveで見るだけ）、スクロールで指が画面の上を動いた分も効く。
@@ -85,14 +85,14 @@ function stepFlow() {
     }
     flow.moves.length = 0
   }
-  flow.gx += (flow.tx - flow.gx) * 0.08
-  flow.gy += (flow.ty - flow.gy) * 0.08
+  flow.gx += (flow.tx - flow.gx) * 0.03
+  flow.gy += (flow.ty - flow.gy) * 0.03
   // バネで戻す・となりへ伝える・減衰させる
   for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
     const q = j * cols + i
     const l = i ? q - 1 : q, r = i < cols - 1 ? q + 1 : q, u = j ? q - cols : q, d = j < rows - 1 ? q + cols : q
-    vx[q] = (vx[q] + 0.12 * (dx[l] + dx[r] + dx[u] + dx[d] - 4 * dx[q]) - 0.12 * dx[q]) * 0.8
-    vy[q] = (vy[q] + 0.12 * (dy[l] + dy[r] + dy[u] + dy[d] - 4 * dy[q]) - 0.12 * dy[q]) * 0.8
+    vx[q] = (vx[q] + 0.12 * (dx[l] + dx[r] + dx[u] + dx[d] - 4 * dx[q]) - 0.03 * dx[q]) * 0.85
+    vy[q] = (vy[q] + 0.12 * (dy[l] + dy[r] + dy[u] + dy[d] - 4 * dy[q]) - 0.03 * dy[q]) * 0.85
   }
   for (let q = 0; q < N; q++) {
     dx[q] = Math.max(-90, Math.min(90, dx[q] + vx[q]))
