@@ -85,6 +85,9 @@ function stepFlow() {
     }
     flow.moves.length = 0
   }
+  // つかめるのは歪みの半径まで。素早く動かして先行分が半径を超えたら、超えた分は滑って、つかむ場所がそこで替わる
+  const lx = flow.tx - flow.gx, ly = flow.ty - flow.gy, L = Math.hypot(lx, ly)
+  if (L > R) { flow.tx = flow.gx + (lx * R) / L; flow.ty = flow.gy + (ly * R) / L }
   flow.gx += (flow.tx - flow.gx) * 0.03
   flow.gy += (flow.ty - flow.gy) * 0.03
   // バネで戻す・となりへ伝える・減衰させる
