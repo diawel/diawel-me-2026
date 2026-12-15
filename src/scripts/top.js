@@ -45,7 +45,7 @@ function startTime() {
   return 0
 }
 
-// 引っぱる：触れたまま動かすと、模様がその分だけ指（マウス）についてくる。離すと勢いが残り、だんだん元の流れに戻る。
+// 引っぱる：マウスを上で動かすか、指を置いたまま動かすと、模様がその分だけついてくる。離すと勢いが残り、だんだん元の流れに戻る。
 // スマホではスクロールを止めない。passiveで指の動きを見るだけなので、縦に流すとページと一緒に動いて模様はほぼ動かず、
 // 横に動いた分だけが効く（pageX・pageYはスクロールしても指とページが一緒に動く限り変わらない）
 const pull = { x: 0, y: 0, vx: 0, vy: 0, ax: 0, ay: 0, held: false, last: null }
@@ -75,18 +75,11 @@ if (kv && !reduce) {
   kv.addEventListener('touchmove', (e) => drag(e.touches[0].pageX, e.touches[0].pageY), { passive: true })
   kv.addEventListener('touchend', release, { passive: true })
   kv.addEventListener('touchcancel', release, { passive: true })
-  kv.addEventListener('pointerdown', (e) => {
-    if (e.pointerType !== 'mouse' || e.button) return
-    kv.setPointerCapture(e.pointerId)
-    kv.classList.add('held')
-    grab(e.pageX, e.pageY)
-  })
-  kv.addEventListener('pointermove', (e) => e.pointerType === 'mouse' && drag(e.pageX, e.pageY))
-  for (const type of ['pointerup', 'pointercancel']) kv.addEventListener(type, (e) => {
-    if (e.pointerType !== 'mouse') return
-    kv.classList.remove('held')
-    release()
-  })
+  // マウスは押さなくても、上を動かすだけで模様がついてくる
+  // （画面上の位置で見る。ホイールでスクロールしただけでは模様は動かない）
+  kv.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && grab(e.clientX, e.clientY))
+  kv.addEventListener('pointermove', (e) => e.pointerType === 'mouse' && drag(e.clientX, e.clientY))
+  kv.addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && release())
 }
 
 function drawKV() {
