@@ -15,6 +15,12 @@ a{color:var(--fg);text-decoration:none}
 @media (hover:hover){a:hover,.copy:hover,.chip:hover{filter:var(--glow)}}
 @media (hover:none){a:active,.copy:active,.chip:active{filter:var(--glow)}}
 .copy:focus-visible{filter:var(--glow)}
+/* ライトの字のリンクは、版ずれの代わりに［コピー］と同じ灰色の帯を敷く（字の大きさの7/6の高さで上下中央）。カードは版ずれのまま */
+@media (prefers-color-scheme:light){
+  .copy{filter:none!important}
+  @media (hover:hover){a:not(.row):hover,.chip:hover{filter:none;background:linear-gradient(var(--fill),var(--fill)) 0 50%/100% calc(7em / 6) no-repeat;-webkit-box-decoration-break:clone;box-decoration-break:clone}}
+  @media (hover:none){a:not(.row):active,.chip:active{filter:none;background:linear-gradient(var(--fill),var(--fill)) 0 50%/100% calc(7em / 6) no-repeat;-webkit-box-decoration-break:clone;box-decoration-break:clone}}
+}
 html{-webkit-tap-highlight-color:transparent}
 h1,h2,h3,p,ul,ol,pre,dl,dd{margin:0}
 ul{padding:0;list-style:none}
