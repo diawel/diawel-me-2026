@@ -136,8 +136,9 @@ addEventListener('pageshow', (e) => {
 // 色はページと同じ判定（dark）で選んでcanvasに描く。HTMLの静止画のSVGは、JavaScriptが動かないとき用（faviconのSVGの中の色の判定は、ページと食い違うことがある）
 const icon = document.querySelector('link[rel=icon]')
 const cv = Object.assign(document.createElement('canvas'), { width: 32, height: 32 })
-let ph = 0, timer = 0
+let ph = 0, timer = 0, drawnDark
 function drawIcon() {
+  drawnDark = dark.matches
   const ctx = cv.getContext('2d')
   ctx.clearRect(0, 0, 32, 32)
   for (const c of markCells(ph, (dark.matches ? DARK : LIGHT).holoL)) {
@@ -150,7 +151,9 @@ function iconLoop() {
   clearInterval(timer)
   if (!icon) return
   drawIcon()
-  if (document.hidden || reduce.matches) return
+  // 裏のタブには、色の設定が変わった知らせ（change）がタブが前に戻るまで届かない。止まっている間は1秒ごとに確かめて描き直す
+  // （裏のタブのタイマーはブラウザに間引かれ、長く裏にあると1分ごとほどになる）
+  if (document.hidden || reduce.matches) return (timer = setInterval(() => dark.matches !== drawnDark && drawIcon(), 1000))
   timer = setInterval(() => ((ph += 0.035), drawIcon()), 1000 / FPS)
 }
 document.addEventListener('visibilitychange', iconLoop)
