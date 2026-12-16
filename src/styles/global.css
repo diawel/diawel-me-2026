@@ -15,9 +15,18 @@ a{color:var(--fg);text-decoration:none}
 @media (hover:hover){a:hover,.copy:hover,.chip:hover{filter:var(--glow)}}
 @media (hover:none){a:active,.copy:active,.chip:active{filter:var(--glow)}}
 .copy:focus-visible{filter:var(--glow)}
-/* ダークで光が消えるときは、フィルターを差し替えて4コマ（56→25→6→0%・12fps）で消す。一度触れた要素（.lit、common.js）だけにして、読み込んだときに全部が光らないようにする */
-@keyframes glow-out{0%{filter:url(#glow-56)}25%{filter:url(#glow-25)}50%{filter:url(#glow-6)}75%,to{filter:none}}
-@media (prefers-color-scheme:dark) and (prefers-reduced-motion:no-preference){.lit:not(:hover,:active,:focus-visible){animation:glow-out calc(4s / 12) step-end}}
+/* ダークで光が消えるときは、フィルターを差し替えて4コマ（56→25→6→0%・12fps）で消す。
+   読み込んだときにも動きは走るが、差し替えるフィルター（--g56・25・6）をふだんはnoneにしてふさいでおく。触れた瞬間に外し、離してから消え終わるまではnoneに戻さない */
+@property --g56{syntax:'<url> | none';inherits:false;initial-value:none}
+@property --g25{syntax:'<url> | none';inherits:false;initial-value:none}
+@property --g6{syntax:'<url> | none';inherits:false;initial-value:none}
+@keyframes glow-out{0%{filter:var(--g56)}25%{filter:var(--g25)}50%{filter:var(--g6)}75%,to{filter:none}}
+@media (prefers-color-scheme:dark) and (prefers-reduced-motion:no-preference){
+  a,.copy,.chip{animation:glow-out calc(4s / 12) step-end;transition:--g56 0s calc(4s / 12) allow-discrete,--g25 0s calc(4s / 12) allow-discrete,--g6 0s calc(4s / 12) allow-discrete}
+  @media (hover:hover){a:hover,.copy:hover,.chip:hover{animation:none;transition:none;--g56:url(#glow-56);--g25:url(#glow-25);--g6:url(#glow-6)}}
+  @media (hover:none){a:active,.copy:active,.chip:active{animation:none;transition:none;--g56:url(#glow-56);--g25:url(#glow-25);--g6:url(#glow-6)}}
+  .copy:focus-visible{animation:none;transition:none;--g56:url(#glow-56);--g25:url(#glow-25);--g6:url(#glow-6)}
+}
 /* ライトの字のリンク（絞り込みのボタンは除く）は、版ずれの代わりに［コピー］と同じ灰色の帯を敷く（字の大きさの7/6の高さで上下中央）。カードは字のかたちの点を敷く（top.js） */
 @media (prefers-color-scheme:light){
   .copy{filter:none!important}
