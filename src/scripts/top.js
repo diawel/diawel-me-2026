@@ -153,8 +153,8 @@ function drawTile(tile) {
   }
 }
 
-// ---- カード：触れると、字のかたちの点（KVと同じ6pxの格子）を灰色で敷く。ライトだけ（ダークはCSSの光） ----
-// 左上から字の並びの順に、字をなぞるように4コマで出す。離すと4コマで消す。
+// ---- カード：触れると、字のかたちの点（KVと同じ6pxの格子）を灰色で敷く ----
+// 左上から字の並びの順に、字をなぞるように4コマで出す。離すと、同じく左上から4コマで消す。
 // 出ている間（出る途中と消える途中も）は、KVと同じ値ノイズの流れ（KVと同じ時刻 t）で字を1文字ずつずらしてから点に写し直す。ずれは場所でなめらかにつながるので、隣り合う字は同じ向きにずれる
 const inks = new Map()
 const AMP = 2 // 字をずらす幅（px、±）
@@ -211,11 +211,11 @@ function inkRaster({ c, ctx, cols, rows, chars }, time) {
   return cells
 }
 function inkGo(row, on) {
-  if (on && dark.matches) return
   let it = inks.get(row)
   if (!it) inks.set(row, (it = { canvas: row.querySelector('.ink'), L: 0, q: [] }))
   if (on || !it.prep) it.prep = inkPrep(row, it.canvas)
   // 出すときは 44%→75%→94%→100%、消すときは 56%→25%→6%→0%。途中で向きが変わったら残りの段だけ
+  it.out = !on
   it.q = reduce ? [on] : on ? [0.4375, 0.75, 0.9375, 1].filter((v) => v > it.L) : [0.5625, 0.25, 0.0625, 0].filter((v) => v < it.L)
   if (reduce) inkStep()
 }
@@ -225,7 +225,7 @@ function inkStep() {
     const { ctx, w, h } = fit(it.canvas)
     ctx.clearRect(0, 0, w, h)
     ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fill')
-    if (it.L > 0) for (const [i, j, r] of inkRaster(it.prep, t)) if (r < it.L) ctx.fillRect(i * CELL, j * CELL, CELL - 1, CELL - 1)
+    if (it.L > 0) for (const [i, j, r] of inkRaster(it.prep, t)) if (it.out ? r >= 1 - it.L : r < it.L) ctx.fillRect(i * CELL, j * CELL, CELL - 1, CELL - 1)
     if (!it.L && !it.q.length) inks.delete(row)
   }
 }
