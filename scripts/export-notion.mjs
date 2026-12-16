@@ -9,7 +9,7 @@ import YAML from 'yaml'
 import sharp from 'sharp'
 import { ContentError, STATUSES } from './prepare.mjs'
 
-export const PROJECTS = '<プロジェクトのデータソースID>'
+export const PROJECTS = '4389853c-e01e-81ed-a14a-000bcdb94c90' // Notion：Masaya > diawel.me > プロジェクト
 const VERSION = '2025-09-03'
 const MAX_SIDE = 2560
 
