@@ -36,8 +36,6 @@ const hit = (e, on) => {
   if (t) fillTo(t, on)
 }
 document.addEventListener('pointerover', (e) => hit(e, 1))
-// 光が消える動き（global.cssのglow-out）は、一度触れた要素だけに付ける
-document.addEventListener('pointerover', (e) => e.target.closest?.('a, .copy, .chip')?.classList.add('lit'))
 document.addEventListener('pointerout', (e) => hit(e, 0))
 document.addEventListener('focusin', (e) => hit(e, 1))
 document.addEventListener('focusout', (e) => hit(e, 0))
