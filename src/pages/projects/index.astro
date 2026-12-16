@@ -97,8 +97,10 @@ function place() {
     const ind = g.querySelector<HTMLElement>('.ind')!
     const sel = g.querySelector<HTMLElement>(`.chip[aria-pressed="true"] .sel`)!
     // 帯の高さはコピーの帯（等幅の字の高さ＝字の大きさの7/6）にそろえ、字の行の中央に置く
-    const h = (parseFloat(getComputedStyle(sel).fontSize) * 7) / 6, top = sel.offsetTop + (sel.offsetHeight - h) / 2
-    ind.style.transform = `translate(${sel.offsetLeft}px, ${top}px) scale(${sel.offsetWidth}, ${h})`
+    // 位置はoffsetLeftでは取らない（ダークでホバー中のボタンは光のfilterで基準の親になり、0になってしまう）
+    const gr = g.getBoundingClientRect(), r = sel.getBoundingClientRect()
+    const h = (parseFloat(getComputedStyle(sel).fontSize) * 7) / 6, top = r.top - gr.top + (r.height - h) / 2
+    ind.style.transform = `translate(${r.left - gr.left}px, ${top}px) scale(${r.width}, ${h})`
     if (!ind.classList.contains('on')) {
       ind.classList.add('on')
       void ind.offsetWidth

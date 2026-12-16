@@ -2,8 +2,8 @@
 /* 字の大きさは段階で持つ。960px以下（トップのカードが3列のまま字だけ小さくなる幅）で、サイト全体の字を一段小さくする */
 :root{--fs-display:104px;--fs-h1:48px;--fs-h2:32px;--fs-h3:24px;--fs-lead:20px;--fs-body:16px;--fs-small:14px}
 @media (max-width:960px){:root{--fs-display:64px;--fs-h1:36px;--fs-h2:24px;--fs-h3:18px;--fs-lead:17px;--fs-body:15px;--fs-small:13px}}
-:root{--glow:url(#misreg);color-scheme:light dark;--bg:#f2f2f2;--fg:#121212;--sub:#5d5d5d;--fill:#dcdcdc;--dot:var(--fill)}
-@media (prefers-color-scheme:dark){:root{--glow:url(#glow);--bg:#121212;--fg:#f2f2f2;--sub:#909090;--fill:#3a3a3a;--dot:#4d4d4d}}
+:root{--glow:url(#misreg);color-scheme:light dark;--bg:#f2f2f2;--fg:#121212;--sub:#5d5d5d;--fill:#dcdcdc}
+@media (prefers-color-scheme:dark){:root{--glow:url(#glow);--bg:#121212;--fg:#f2f2f2;--sub:#909090;--fill:#3a3a3a}}
 /* 欧文は Source Sans 3（大きさ・位置・線の太さをBIZにそろえたもの。scripts/shift_font.py）、和文は BIZ UDPゴシック。
    標準375・太字540を頼むと、BIZは400と700が使われる */
 @font-face{font-family:'Source Sans 3 adj';font-weight:200 900;font-display:swap;src:url(/fonts/source-sans-3-adj.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;size-adjust:123.5%}
@@ -15,15 +15,12 @@ a{color:var(--fg);text-decoration:none}
 @media (hover:hover){a:hover,.copy:hover,.chip:hover{filter:var(--glow)}}
 @media (hover:none){a:active,.copy:active,.chip:active{filter:var(--glow)}}
 .copy:focus-visible{filter:var(--glow)}
-/* カードは光や版ずれにせず、ライトもダークも字のかたちの点を敷く（top.js） */
-@media (hover:hover){a.row:hover{filter:none}}
-@media (hover:none){a.row:active{filter:none}}
 /* ライトの字のリンク（絞り込みのボタンは除く）は、版ずれの代わりに［コピー］と同じ灰色の帯を敷く（字の大きさの7/6の高さで上下中央）。カードは字のかたちの点を敷く（top.js） */
 @media (prefers-color-scheme:light){
   .copy{filter:none!important}
-  /* 絞り込みのボタンは何も足さない */
-  @media (hover:hover){.chip:hover{filter:none}}
-  @media (hover:none){.chip:active{filter:none}}
+  /* カードは版ずれにせず、字のかたちの点を敷く（top.js）。絞り込みのボタンは何も足さない */
+  @media (hover:hover){a.row:hover,.chip:hover{filter:none}}
+  @media (hover:none){a.row:active,.chip:active{filter:none}}
   @media (hover:hover){a:not(.row):hover{filter:none;background:linear-gradient(var(--fill),var(--fill)) 0 50%/100% calc(7em / 6) no-repeat;-webkit-box-decoration-break:clone;box-decoration-break:clone}}
   @media (hover:none){a:not(.row):active{filter:none;background:linear-gradient(var(--fill),var(--fill)) 0 50%/100% calc(7em / 6) no-repeat;-webkit-box-decoration-break:clone;box-decoration-break:clone}}
 }
