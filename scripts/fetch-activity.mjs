@@ -140,7 +140,7 @@ export async function fetchActivity(root, { refresh = false } = {}) {
 
   fs.mkdirSync(path.dirname(file), { recursive: true })
   const keys = Object.keys(next).sort()
-  fs.writeFileSync(file, `{\n${keys.map((k) => `  ${JSON.stringify(k)}: ${JSON.stringify(next[k])}`).join(',\n')}\n}\n`)
+  fs.writeFileSync(file, keys.length ? `{\n${keys.map((k) => `  ${JSON.stringify(k)}: ${JSON.stringify(next[k])}`).join(',\n')}\n}\n` : '{}\n')
   return { changes, warnings }
 }
 
