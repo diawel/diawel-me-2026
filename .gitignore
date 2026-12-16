@@ -5,3 +5,4 @@ dist/
 # prepare.mjs が作るもの
 src/data/site.json
 public/img/
+.cloudflare/

@@ -6,12 +6,16 @@
     "dev": "node scripts/prepare.mjs && astro dev",
     "build": "node scripts/prepare.mjs && astro build",
     "preview": "astro preview",
-    "test": "node --test scripts/*.test.mjs"
+    "test": "node --test scripts/*.test.mjs",
+    "deploy": "npm run build && cf deploy ./dist"
   },
   "dependencies": {
     "astro": "^7.5.1",
     "marked": "^18.4.1",
     "sharp": "^0.35.6",
     "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "cf": "^1.1.0"
   }
 }
