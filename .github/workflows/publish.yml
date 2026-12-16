@@ -1,0 +1,60 @@
+# 公開用リポジトリに積んで、サイトと /git を Workers に出す
+#   手動（content） … Notion で公開したものを積む。初回だけ init にチェック
+#   定時（activity） … 外の値を取り直し、変わったときだけ積んで出す
+#   main への push（rebuild） … 何も積まず、配信中の内容でサイトだけ作り直す
+name: publish
+
+on:
+  workflow_dispatch:
+    inputs:
+      kind:
+        type: choice
+        options: [content, activity, rebuild]
+        default: content
+      init:
+        description: 公開用リポジトリを新しく作る（配信中のものがあれば止まる）
+        type: boolean
+        default: false
+      allow_remove:
+        description: 公開済みのプロジェクトを消してもよい
+        type: boolean
+        default: false
+  schedule:
+    - cron: '0 */6 * * *'
+  push:
+    branches: [main]
+
+# 履歴は1本なので、同時には動かさない（後から来たものは待つ）
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      KIND: ${{ github.event_name == 'schedule' && 'activity' || github.event_name == 'push' && 'rebuild' || inputs.kind }}
+      GIT_URL: ${{ vars.GIT_URL || 'https://diawel.me/git' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - id: publish
+        run: node scripts/publish.mjs "$KIND" --from "$GIT_URL" ${{ inputs.init && '--init' || '' }} ${{ inputs.allow_remove && '--allow-remove' || '' }}
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
+          # Access で守っている間だけ要る
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
+      - if: steps.publish.outputs.changed == 'true' || env.KIND == 'rebuild'
+        run: npm run deploy
+        env:
+          CONTENT_ROOT: .publish/repo
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

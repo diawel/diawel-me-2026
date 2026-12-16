@@ -1,7 +1,8 @@
 // 公開用リポジトリに1回＝1コミット積み、git の dumb HTTP で配る形（public/git）に書き出す
-// 使い方：node scripts/publish.mjs content|activity [--from <URLかパス>] [--init] [--allow-remove]
+// 使い方：node scripts/publish.mjs content|activity|rebuild [--from <URLかパス>] [--init] [--allow-remove]
 //   content  … Notion から書き出したものと、増えた・消えた参照の activity（NOTION_TOKEN が要る）
 //   activity … 外の値を取り直し、変わったときだけ積む
+//   rebuild  … 何も積まず、配信中のものを取り込むだけ（サイトのコードだけ変えたとき）
 // 作業用の木は .publish/repo（サイトのビルドは CONTENT_ROOT=.publish/repo）
 import fs from 'node:fs'
 import path from 'node:path'
@@ -129,8 +130,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2)
   const kind = args[0]
   const from = args.includes('--from') ? args[args.indexOf('--from') + 1] : 'https://diawel.me/git'
-  if (!['content', 'activity'].includes(kind) || (kind === 'content' && !process.env.NOTION_TOKEN)) {
-    console.error('使い方：[NOTION_TOKEN=…] node scripts/publish.mjs content|activity [--from <URLかパス>] [--init] [--allow-remove]')
+  if (!['content', 'activity', 'rebuild'].includes(kind) || (kind === 'content' && !process.env.NOTION_TOKEN)) {
+    console.error('使い方：[NOTION_TOKEN=…] node scripts/publish.mjs content|activity|rebuild [--from <URLかパス>] [--init] [--allow-remove]')
     process.exit(2)
   }
   const site = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
@@ -146,19 +147,21 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       git(repo, 'config', 'gc.auto', '0')
     } else manifest = await mirror(from, repo)
 
-    let done
+    let done = false
     if (kind === 'content') {
       const r = await exportNotion(repo, { allowRemove: args.includes('--allow-remove') })
       const { changes, warnings } = await fetchActivity(repo)
       for (const w of warnings) console.error(`取れなかった: ${w}`)
       const lines = [r.removed.length && `消したプロジェクト：${r.removed.join('、')}`, ...changes].filter(Boolean)
       done = commit(repo, { subject: 'content を公開', body: lines.join('\n'), author: ['Diawel', 'contact@diawel.me'], authorDate: process.env.PUBLISHED_AT })
-    } else {
+    } else if (kind === 'activity') {
       const { changes, warnings } = await fetchActivity(repo, { refresh: true })
       for (const w of warnings) console.error(`取れなかった（前の値のまま）: ${w}`)
       done = commit(repo, { subject: 'activity を更新', body: changes.join('\n') })
     }
-    if (!done) console.log('変わったものはありません')
+    if (!done && kind !== 'rebuild') console.log('変わったものはありません')
+    // GitHub Actions に、積んだかどうかを渡す（積んでいなければデプロイしない）
+    if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `changed=${done}\n`)
     if (spawnSync('git', ['-C', repo, 'rev-parse', '-q', '--verify', 'main']).status !== 0) process.exit(0) // まだ1つも積んでいない
 
     manifest = pack(repo, manifest)
