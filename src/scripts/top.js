@@ -113,7 +113,7 @@ if (kv && !reduce) {
   kv.addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && release())
 }
 
-// ダークでは、ポインタのまわりを光らせる。描いた点をぼかして、まわりだけ切り抜いて足す（色は点の色のまま）。強さは4コマで付けて、離れると4コマで消す
+// ダークでは、ポインタのまわりを光らせる。カードの光（Base.astroのglow）と同じく、描いた点をぼかして彩度を2倍・濃さを0.9倍にし、まわりだけ切り抜いて点の下に敷く。強さは4コマで付けて、離れると4コマで消す
 const LAMP = 130 // 光の半径（px）
 const BLUR = 6 // ぼかし（px）
 let lampA = 0
@@ -138,7 +138,7 @@ function drawKV() {
   glow.width = kv.width
   glow.height = kv.height
   const g = glow.getContext('2d'), dpr = kv.width / w
-  g.filter = `blur(${BLUR * dpr}px)`
+  g.filter = `blur(${BLUR * dpr}px) saturate(2) opacity(0.9)`
   g.drawImage(kv, 0, 0)
   g.filter = 'none'
   g.globalCompositeOperation = 'destination-in'
@@ -149,8 +149,7 @@ function drawKV() {
   g.fillRect(0, 0, glow.width, glow.height)
   ctx.save()
   ctx.setTransform(1, 0, 0, 1, 0, 0)
-  ctx.globalCompositeOperation = 'lighter'
-  ctx.drawImage(glow, 0, 0)
+  ctx.globalCompositeOperation = 'destination-over'
   ctx.drawImage(glow, 0, 0)
   ctx.restore()
 }
