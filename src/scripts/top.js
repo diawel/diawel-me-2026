@@ -224,7 +224,7 @@ function inkStep() {
     if (it.q.length) it.L = it.q.shift()
     const { ctx, w, h } = fit(it.canvas)
     ctx.clearRect(0, 0, w, h)
-    ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fill')
+    ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--dot')
     if (it.L > 0) for (const [i, j, r] of inkRaster(it.prep, t)) if (it.out ? r >= 1 - it.L : r < it.L) ctx.fillRect(i * CELL, j * CELL, CELL - 1, CELL - 1)
     if (!it.L && !it.q.length) inks.delete(row)
   }
