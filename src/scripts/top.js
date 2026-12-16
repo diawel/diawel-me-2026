@@ -157,7 +157,7 @@ function drawTile(tile) {
 // 左上から字の並びの順に、字をなぞるように4コマで出す。離すと4コマで消す。
 // 出ている間（出る途中と消える途中も）は、KVと同じ値ノイズの流れ（KVと同じ時刻 t）で字を1文字ずつずらしてから点に写し直す。ずれは場所でなめらかにつながるので、隣り合う字は同じ向きにずれる
 const inks = new Map()
-const AMP = 4 // 字をずらす幅（px、±）
+const AMP = 2 // 字をずらす幅（px、±）
 const WARP = 70 // ずれの模様の大きさ（px）。小さいほど隣の字とばらばらになる
 const DRIFT = 0.06 // 1コマで模様が流れる量
 function inkPrep(row, canvas) {
