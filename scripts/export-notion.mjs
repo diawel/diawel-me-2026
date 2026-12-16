@@ -135,6 +135,7 @@ const linkCache = new Map()
 async function linkItem(id, where) {
   if (!linkCache.has(id)) {
     const p = await api('GET', `pages/${id}`)
+    if (p.in_trash || p.archived) return linkCache.set(id, null).get(id) // ゴミ箱のリンクはリレーションに残っていても出さない
     const url = plain(prop(p, 'URL', 'title')).trim()
     if (!/^https?:\/\//.test(url)) fail(where, `リンクのURLが正しくありません: ${url}`)
     const item = { url }
@@ -177,7 +178,8 @@ export async function projectToFile(page) {
   for (const [key, name] of RELATIONS) {
     const rel = prop(page, name, 'relation')
     if (page.properties[name].has_more) fail(where, `「${name}」が25件を超えています`)
-    if (rel.length) fm[key] = await Promise.all(rel.map((r) => linkItem(r.id, `${where}の${name}`)))
+    const items = (await Promise.all(rel.map((r) => linkItem(r.id, `${where}の${name}`)))).filter(Boolean)
+    if (items.length) fm[key] = items
   }
 
   const images = []
