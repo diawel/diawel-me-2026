@@ -14,7 +14,7 @@ const pinned = site.projects.filter((p) => p.pinned)
     <h1 class="hero-name"><Logo /></h1>
     <p style="font-size: var(--fs-lead)">{DESCRIPTION}</p>
   </div>
-  <p class="social">{SOCIAL.map(([n, u]) => <a class="u" href={u}>{n}<Ext /></a>)}</p>
+  <p class="social">{SOCIAL.map(([n, u]) => <a class="u" href={u}><Ext text={n} /></a>)}</p>
 </section>
 
 <div class="kv" aria-hidden="true"><canvas id="kv"></canvas></div>
@@ -56,7 +56,7 @@ const pinned = site.projects.filter((p) => p.pinned)
   <div class="col">
     <h2 class="sub small" style="font-weight: 375">活動</h2>
     <ul class="list">
-      {site.activities.map((a) => <li class="act"><span class="sub num">{a.dateLabel}</span><a class="u" href={a.url}>{a.title}<Ext /></a></li>)}
+      {site.activities.map((a) => <li class="act"><span class="sub mono">{a.dateLabel}</span><a class="u" href={a.url}><Ext text={a.title} /></a></li>)}
     </ul>
   </div>
   <div class="col">
@@ -100,6 +100,7 @@ const pinned = site.projects.filter((p) => p.pinned)
 /* 文字も詰めて、タイトルが少し長くなっても崩れないように（noteの一覧くらいの大きさ） */
 /* 狭くなる順に2段階。まずアイコンを小さくし（3列のまま。字はサイト全体で一段小さくなる）、もっと狭いと1列にしてアイコンを左に置く */
 @media (max-width:960px){.tile-box{width:84px;height:84px}.card-text{gap:4px}.card-meta{margin-top:2px}.card-title{line-height:1.4}}
-@media (max-width:640px){.cards{grid-template-columns:minmax(0,1fr);gap:40px}.row{flex-direction:row;align-items:flex-start;gap:16px}.tile-box{width:72px;height:72px}}
+/* 1列では、活動のタイトルの左端をカードのテキストの左端（アイコン72px＋間16px）にそろえる */
+@media (max-width:640px){.cards{grid-template-columns:minmax(0,1fr);gap:40px}.row{flex-direction:row;align-items:flex-start;gap:16px}.tile-box{width:72px;height:72px}.act{grid-template-columns:72px minmax(0,1fr);column-gap:16px}}
 </style>
 <script>import '../scripts/top.js'</script>

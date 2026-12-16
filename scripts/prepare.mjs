@@ -199,7 +199,8 @@ export async function prepare(root, outFile, publicDir) {
   for (const p of projects) for (const t of p.tags) count.set(t, (count.get(t) ?? 0) + 1)
   const tags = [...count].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ja')).map(([t]) => t)
 
-  const data = { projects, tags, statuses: STATUSES, activities: activities.map((a) => ({ ...a, dateLabel: formatDate(a.date) })) }
+  // 活動の年月は 2025.06。等幅で桁をそろえるので0埋めのまま
+  const data = { projects, tags, statuses: STATUSES, activities: activities.map((a) => ({ ...a, dateLabel: String(a.date).slice(0, 7).replace('-', '.') })) }
   fs.mkdirSync(path.dirname(outFile), { recursive: true })
   fs.writeFileSync(outFile, JSON.stringify(data, null, 2))
   return data

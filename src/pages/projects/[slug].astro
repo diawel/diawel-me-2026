@@ -13,7 +13,7 @@ const { p } = Astro.props
   <p class="sub small"><a class="u sub" href="/projects">プロジェクト</a> / {p.slug}</p>
   <h1 class="title">{p.title}</h1>
   <p style="font-size: var(--fs-lead)">{p.summary}</p>
-  {p.services.length > 0 && <ul class="services">{p.services.map((s) => <li><a class="u" href={s.url}>{s.service}で開く<Ext /></a></li>)}</ul>}
+  {p.services.length > 0 && <ul class="services">{p.services.map((s) => <li><a class="u" href={s.url}><Ext text={`${s.service}で開く`} /></a></li>)}</ul>}
 </section>
 
 <!-- 左は本文とリンク、右は状態〜更新とこのページ。右カラムはスクロールしても横に残る。

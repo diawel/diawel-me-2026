@@ -40,7 +40,7 @@ html{-webkit-tap-highlight-color:transparent}
 h1,h2,h3,p,ul,ol,pre,dl,dd{margin:0}
 ul{padding:0;list-style:none}
 button{font:inherit}
-code,.copy-target,pre,kbd{font-weight:375;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+code,.copy-target,pre,kbd,.mono{font-weight:375;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 code,.copy-target{font-size:.9375em}
 .sub{color:var(--sub)}
 .small{font-size:var(--fs-small)}
