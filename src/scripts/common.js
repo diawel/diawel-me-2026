@@ -132,9 +132,9 @@ addEventListener('pageshow', (e) => {
 })
 
 // ---- favicon ----
-// タブが前にある間だけ、縞の模様を右下へ流す（1コマで位相0.035、12fps）。裏にある・動きを減らす設定のときは静止画のまま
+// タブが前にある間だけ、縞の模様を右下へ流す（1コマで位相0.035、12fps）。裏にある・動きを減らす設定のときは、その場で止める。
+// 色はページと同じ判定（dark）で選んでcanvasに描く。HTMLの静止画のSVGは、JavaScriptが動かないとき用（faviconのSVGの中の色の判定は、ページと食い違うことがある）
 const icon = document.querySelector('link[rel=icon]')
-const still = icon?.href
 const cv = Object.assign(document.createElement('canvas'), { width: 32, height: 32 })
 let ph = 0, timer = 0
 function drawIcon() {
@@ -145,17 +145,15 @@ function drawIcon() {
     ctx.fillRect(1 + c.i * 6, 1 + c.j * 6, 5, 5)
   }
   icon.href = cv.toDataURL()
-  ph += 0.035
 }
 function iconLoop() {
   clearInterval(timer)
   if (!icon) return
-  if (document.hidden || reduce.matches) {
-    icon.href = still
-    return
-  }
-  timer = setInterval(drawIcon, 1000 / FPS)
+  drawIcon()
+  if (document.hidden || reduce.matches) return
+  timer = setInterval(() => ((ph += 0.035), drawIcon()), 1000 / FPS)
 }
 document.addEventListener('visibilitychange', iconLoop)
 reduce.addEventListener('change', iconLoop)
+dark.addEventListener('change', iconLoop)
 iconLoop()
