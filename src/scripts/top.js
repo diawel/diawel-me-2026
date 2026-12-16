@@ -154,17 +154,20 @@ function drawTile(tile) {
 }
 
 // ---- カード：触れると、字のかたちの点（KVと同じ6pxの格子）を灰色で敷く。ライトだけ（ダークはCSSの光） ----
-// 左上から字の並びの順に、字をなぞるように4コマで出す。出ている間はずっと、1pxずつずらして取った4つの型から、マスごとにばらばらに12fpsで選び直す。離すと4コマで消す
+// 左上から字の並びの順に、字をなぞるように4コマで出す。離すと4コマで消す。
+// 出ている間（出る途中と消える途中も）は、KVと同じ値ノイズの流れ（KVと同じ時刻 t）で字を1文字ずつずらしてから点に写し直す。ずれは場所でなめらかにつながるので、隣り合う字は同じ向きにずれる
 const inks = new Map()
-const WIGGLE = 1 // 何コマごとに取り替えるか（1なら12fps）
-function inkMask(row, canvas, dx, dy) {
+const AMP = 4 // 字をずらす幅（px、±）
+const WARP = 70 // ずれの模様の大きさ（px）。小さいほど隣の字とばらばらになる
+const DRIFT = 0.06 // 1コマで模様が流れる量
+function inkPrep(row, canvas) {
   const cr = canvas.getBoundingClientRect(), cols = Math.ceil(cr.width / CELL), rows = Math.ceil(cr.height / CELL), S = 2
   const c = document.createElement('canvas')
   c.width = cols * CELL * S
   c.height = rows * CELL * S
-  const ctx = c.getContext('2d')
+  const ctx = c.getContext('2d', { willReadFrequently: true })
   ctx.scale(S, S)
-  const walk = document.createTreeWalker(row.querySelector('.card-text'), NodeFilter.SHOW_TEXT), range = document.createRange(), boxes = []
+  const walk = document.createTreeWalker(row.querySelector('.card-text'), NodeFilter.SHOW_TEXT), range = document.createRange(), chars = []
   for (let n; (n = walk.nextNode()); ) {
     const box = n.parentElement.getBoundingClientRect(), cs = getComputedStyle(n.parentElement)
     // canvasは375・540のような中間の太さを受け付けないので100刻みに丸める
@@ -176,43 +179,42 @@ function inkMask(row, canvas, dx, dy) {
       const q = range.getBoundingClientRect()
       // 「…」で省いて見えていない字は入れない
       if (!q.width || q.left + q.width / 2 > box.right || q.top + q.height / 2 > box.bottom) continue
-      ctx.fillText(n.data[k], q.left - cr.left + dx, q.top - cr.top + asc + dy)
-      boxes.push([q.left - cr.left + dx, q.top - cr.top + dy, q.right - cr.left + dx, q.bottom - cr.top + dy])
+      const x0 = q.left - cr.left, y0 = q.top - cr.top
+      chars.push({ ch: n.data[k], font: ctx.font, x: x0, y: y0 + asc, box: [x0, y0, x0 + q.width, y0 + q.height] })
     }
   }
-  const px = ctx.getImageData(0, 0, c.width, c.height).data, W = c.width, CS = CELL * S, cells = []
+  return { c, ctx, cols, rows, chars }
+}
+function inkRaster({ c, ctx, cols, rows, chars }, time) {
+  ctx.clearRect(0, 0, c.width, c.height)
+  for (const g of chars) {
+    const [x0, y0, x1, y1] = g.box, mx = (x0 + x1) / 2 / WARP, my = (y0 + y1) / 2 / WARP
+    const dx = Math.round(AMP * (2 * noise(mx + 3.1 + time * DRIFT, my) - 1))
+    const dy = Math.round(AMP * (2 * noise(mx + 17.3, my + 9.2 - time * DRIFT) - 1))
+    ctx.font = g.font
+    ctx.fillText(g.ch, g.x + dx, g.y + dy)
+  }
+  const S = 2, px = ctx.getImageData(0, 0, c.width, c.height).data, W = c.width, CS = CELL * S, cells = []
   for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
     let n = 0
-    for (let y = j * CS; y < (j + 1) * CS; y++) for (let x = i * CS; x < (i + 1) * CS; x++) if (px[(y * W + x) * 4 + 3] > 128) n++
+    for (let y = j * CS; y < (j + 1) * CS && n < 3; y++) for (let x = i * CS; x < (i + 1) * CS; x++) if (px[(y * W + x) * 4 + 3] > 128 && ++n >= 3) break
     if (n < 3) continue
     // 出る順：マスの中心にいちばん近い字が、何文字目か。Bayerで少し混ぜて、段の境目をばらす
     const cx = (i + 0.5) * CELL, cy = (j + 0.5) * CELL
     let best = 0, bd = Infinity
-    boxes.forEach(([x0, y0, x1, y1], k) => {
+    chars.forEach(({ box: [x0, y0, x1, y1] }, k) => {
       const d = Math.max(x0 - cx, 0, cx - x1) + Math.max(y0 - cy, 0, cy - y1)
       if (d < bd) { bd = d; best = k }
     })
-    cells.push([i, j, 0.9 * (best / boxes.length) + 0.08 * bayer(i, j)])
+    cells.push([i, j, 0.9 * (best / chars.length) + 0.08 * bayer(i, j)])
   }
   return cells
 }
 function inkGo(row, on) {
   if (on && dark.matches) return
   let it = inks.get(row)
-  if (!it) inks.set(row, (it = { canvas: row.querySelector('.ink'), L: 0, q: [], f: 0 }))
-  if (on || !it.cells) {
-    // 4つの型をマスごとにまとめる。rs[m] は型 m でそのマスが出る順（そのマスがない型は Infinity）
-    const cells = new Map()
-    ;[[0, 0], [1, 0], [0, 1], [1, 1]].forEach(([dx, dy], m) => {
-      for (const [i, j, r] of inkMask(row, it.canvas, dx, dy)) {
-        const k = i * 4096 + j
-        if (!cells.has(k)) cells.set(k, [i, j, [Infinity, Infinity, Infinity, Infinity]])
-        cells.get(k)[2][m] = r
-      }
-    })
-    it.cells = [...cells.values()]
-    it.pick = new Uint8Array(it.cells.length)
-  }
+  if (!it) inks.set(row, (it = { canvas: row.querySelector('.ink'), L: 0, q: [] }))
+  if (on || !it.prep) it.prep = inkPrep(row, it.canvas)
   // 出すときは 44%→75%→94%→100%、消すときは 56%→25%→6%→0%。途中で向きが変わったら残りの段だけ
   it.q = reduce ? [on] : on ? [0.4375, 0.75, 0.9375, 1].filter((v) => v > it.L) : [0.5625, 0.25, 0.0625, 0].filter((v) => v < it.L)
   if (reduce) inkStep()
@@ -220,13 +222,10 @@ function inkGo(row, on) {
 function inkStep() {
   for (const [row, it] of inks) {
     if (it.q.length) it.L = it.q.shift()
-    // 出ている途中も消えている途中も、型を取り替え続ける
-    // マスごとにばらばらの型を選ぶので、字の縁がマスごとに別々に揺れる
-    if (it.L > 0 && !reduce && ++it.f % WIGGLE === 0) for (let k = 0; k < it.pick.length; k++) it.pick[k] = (Math.random() * 4) | 0
     const { ctx, w, h } = fit(it.canvas)
     ctx.clearRect(0, 0, w, h)
     ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fill')
-    it.cells.forEach(([i, j, rs], k) => rs[it.pick[k]] < it.L && ctx.fillRect(i * CELL, j * CELL, CELL - 1, CELL - 1))
+    if (it.L > 0) for (const [i, j, r] of inkRaster(it.prep, t)) if (r < it.L) ctx.fillRect(i * CELL, j * CELL, CELL - 1, CELL - 1)
     if (!it.L && !it.q.length) inks.delete(row)
   }
 }
