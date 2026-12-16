@@ -38,6 +38,7 @@ const pinned = site.projects.filter((p) => p.pinned)
     {pinned.map((p, k) => (
       <li class="card" data-k={k}>
         <a class="row" href={`/projects/${p.slug}`}>
+          <canvas class="ink" aria-hidden="true"></canvas>
           <div class="tile-box" aria-hidden="true"><canvas></canvas></div>
           <div class="card-text">
             <h3 class="card-title">{p.title}</h3>
@@ -80,7 +81,8 @@ const pinned = site.projects.filter((p) => p.pinned)
 .projects-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 16px}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:72px clamp(48px,7vw,80px)}
 .card{position:relative}
-.row{position:relative;display:flex;flex-direction:column;gap:20px}
+.row{position:relative;isolation:isolate;display:flex;flex-direction:column;gap:20px}
+.ink{position:absolute;left:-24px;top:-24px;width:calc(100% + 48px);height:calc(100% + 48px);z-index:-1;pointer-events:none}
 .tile-box{flex:none;width:120px;height:120px}
 .tile-box canvas{display:block;width:100%;height:100%}
 .card-text{display:flex;flex-direction:column;gap:6px;min-width:0}

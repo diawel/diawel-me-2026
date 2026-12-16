@@ -1,4 +1,4 @@
-// トップのドットマトリクス：KV（灰色の点の面にホロの光が流れる）と、プロジェクトのアイコン
+// トップのドットマトリクス：KV（灰色の点の面にホロの光が流れる）と、プロジェクトのアイコン、カードに触れたときの字の点
 // どちらも12fps。動きを減らす設定では、最初の1枚だけ描いて止める
 import { bayer, holo, LIGHT, DARK } from '../lib/dots.js'
 
@@ -153,11 +153,80 @@ function drawTile(tile) {
   }
 }
 
+// ---- カード：触れると、字のかたちの点（KVと同じ6pxの格子）を灰色で敷く。ライトだけ（ダークはCSSの光） ----
+// 墨の濃いマス（字の内側）から4コマで出し、出きったあとは1pxずつずらして取った4つの型を3fpsで取り替え続ける。離すと4コマで消す
+const inks = new Map()
+const WIGGLE = 4 // 12fpsで4コマごと＝3fps
+function inkMask(row, canvas, dx, dy) {
+  const cr = canvas.getBoundingClientRect(), cols = Math.ceil(cr.width / CELL), rows = Math.ceil(cr.height / CELL), S = 2
+  const c = document.createElement('canvas')
+  c.width = cols * CELL * S
+  c.height = rows * CELL * S
+  const ctx = c.getContext('2d')
+  ctx.scale(S, S)
+  const walk = document.createTreeWalker(row.querySelector('.card-text'), NodeFilter.SHOW_TEXT), range = document.createRange()
+  for (let n; (n = walk.nextNode()); ) {
+    const box = n.parentElement.getBoundingClientRect(), cs = getComputedStyle(n.parentElement)
+    // canvasは375・540のような中間の太さを受け付けないので100刻みに丸める
+    ctx.font = `${Math.round(cs.fontWeight / 100) * 100} ${cs.fontSize} ${cs.fontFamily}`
+    const asc = ctx.measureText('Hg').fontBoundingBoxAscent
+    for (let k = 0; k < n.length; k++) {
+      range.setStart(n, k)
+      range.setEnd(n, k + 1)
+      const q = range.getBoundingClientRect()
+      // 「…」で省いて見えていない字は入れない
+      if (!q.width || q.left + q.width / 2 > box.right || q.top + q.height / 2 > box.bottom) continue
+      ctx.fillText(n.data[k], q.left - cr.left + dx, q.top - cr.top + asc + dy)
+    }
+  }
+  const px = ctx.getImageData(0, 0, c.width, c.height).data, W = c.width, CS = CELL * S, cells = []
+  let top = 1
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+    let n = 0
+    for (let y = j * CS; y < (j + 1) * CS; y++) for (let x = i * CS; x < (i + 1) * CS; x++) if (px[(y * W + x) * 4 + 3] > 128) n++
+    if (n >= 3) { cells.push([i, j, n]); top = Math.max(top, n) }
+  }
+  // 出る順：墨の濃いマスほど早い。Bayerで混ぜて、段ごとにばらけて出る
+  for (const q of cells) q[2] = 0.72 * (1 - q[2] / top) + 0.26 * bayer(q[0], q[1])
+  return cells
+}
+function inkGo(row, on) {
+  if (on && dark.matches) return
+  let it = inks.get(row)
+  if (!it) inks.set(row, (it = { canvas: row.querySelector('.ink'), L: 0, q: [], w: 0, f: 0 }))
+  if (on || !it.masks) it.masks = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([dx, dy]) => inkMask(row, it.canvas, dx, dy))
+  // 出すときは 44%→75%→94%→100%、消すときは 56%→25%→6%→0%。途中で向きが変わったら残りの段だけ
+  it.q = reduce ? [on] : on ? [0.4375, 0.75, 0.9375, 1].filter((v) => v > it.L) : [0.5625, 0.25, 0.0625, 0].filter((v) => v < it.L)
+  if (reduce) inkStep()
+}
+function inkStep() {
+  for (const [row, it] of inks) {
+    if (it.q.length) it.L = it.q.shift()
+    else if (it.L >= 1 && !reduce) {
+      if (++it.f % WIGGLE === 0) it.w = (it.w + 1 + Math.floor(Math.random() * 3)) % 4
+    }
+    if (it.L < 1) it.w = 0
+    const { ctx, w, h } = fit(it.canvas)
+    ctx.clearRect(0, 0, w, h)
+    ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fill')
+    for (const [i, j, r] of it.masks[it.w]) if (r < it.L) ctx.fillRect(i * CELL, j * CELL, CELL - 1, CELL - 1)
+    if (!it.L && !it.q.length) inks.delete(row)
+  }
+}
+const inkHit = (e, on) => {
+  const row = e.target.closest?.('a.row')
+  if (!row || (e.relatedTarget && row.contains(e.relatedTarget))) return
+  if (e.type.startsWith('focus') && on && !row.matches(':focus-visible')) return
+  inkGo(row, on)
+}
+for (const [type, on] of [['pointerover', 1], ['pointerout', 0], ['focusin', 1], ['focusout', 0]]) document.addEventListener(type, (e) => inkHit(e, on))
+
 t = startTime()
 function tick() {
   if (kv && !reduce) stepFlow()
   drawKV()
   tiles.forEach(drawTile)
+  inkStep()
   t += 1
 }
 tick()

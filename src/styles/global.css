@@ -15,12 +15,12 @@ a{color:var(--fg);text-decoration:none}
 @media (hover:hover){a:hover,.copy:hover,.chip:hover{filter:var(--glow)}}
 @media (hover:none){a:active,.copy:active,.chip:active{filter:var(--glow)}}
 .copy:focus-visible{filter:var(--glow)}
-/* ライトの字のリンク（絞り込みのボタンは除く）は、版ずれの代わりに［コピー］と同じ灰色の帯を敷く（字の大きさの7/6の高さで上下中央）。カードは字やアイコンのかたちの網点を敷く */
+/* ライトの字のリンク（絞り込みのボタンは除く）は、版ずれの代わりに［コピー］と同じ灰色の帯を敷く（字の大きさの7/6の高さで上下中央）。カードは字のかたちの点を敷く（top.js） */
 @media (prefers-color-scheme:light){
   .copy{filter:none!important}
-  .dot-ink{flood-color:#c8c8c8}
-  @media (hover:hover){a.row:hover{filter:url(#dots)}}
-  @media (hover:none){a.row:active{filter:url(#dots)}}
+  /* カードは光らせず、字のかたちの点を敷く（top.js） */
+  @media (hover:hover){a.row:hover{filter:none}}
+  @media (hover:none){a.row:active{filter:none}}
   @media (hover:hover){a:not(.row):hover{filter:none;background:linear-gradient(var(--fill),var(--fill)) 0 50%/100% calc(7em / 6) no-repeat;-webkit-box-decoration-break:clone;box-decoration-break:clone}}
   @media (hover:none){a:not(.row):active{filter:none;background:linear-gradient(var(--fill),var(--fill)) 0 50%/100% calc(7em / 6) no-repeat;-webkit-box-decoration-break:clone;box-decoration-break:clone}}
 }
