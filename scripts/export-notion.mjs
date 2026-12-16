@@ -1,4 +1,5 @@
 // Notionのプロジェクトのデータベースから、「公開」にチェックが入った行を content/projects/<slug>.md と画像に書き出す。
+// 活動のデータベースの「公開」の行は content/activities.json に書き出す。
 // 本文は決めた部分集合のブロックだけを受け付け、ほかのブロックや装飾があれば止める（prepare.mjs と同じ決まり）。
 // Notionの画像のURLは時間がたつと切れるので、必ずダウンロードしてリポジトリに置く。
 // 使い方：NOTION_TOKEN=… node scripts/export-notion.mjs <公開用リポジトリのパス>
@@ -10,6 +11,7 @@ import sharp from 'sharp'
 import { ContentError, STATUSES } from './prepare.mjs'
 
 export const PROJECTS = '4389853c-e01e-81ed-a14a-000bcdb94c90' // Notion：Masaya > diawel.me > プロジェクト
+export const ACTIVITIES = '4389853c-e01e-8171-97b6-000be9045a7f' // Notion：Masaya > diawel.me > 活動
 const VERSION = '2025-09-03'
 const MAX_SIDE = 2560
 
@@ -228,7 +230,21 @@ export async function exportNotion(root, { allowRemove = false } = {}) {
     fs.rmSync(path.join(projDir, g))
     fs.rmSync(path.join(projDir, g.slice(0, -3)), { recursive: true, force: true })
   }
-  return { written: files.map((f) => f.slug), removed: gone.map((g) => g.slice(0, -3)) }
+
+  // 活動は content/activities.json に新しい順で。日付は年月だけ使う（Notionでは日を1日にしておく）
+  const acts = []
+  for (const page of await all('POST', `data_sources/${ACTIVITIES}/query`, { filter: { property: '公開', checkbox: { equals: true } } })) {
+    const title = plain(prop(page, '名前', 'title')).trim()
+    const where = `Notion 活動「${title}」`
+    const url = prop(page, 'URL', 'url')
+    const date = prop(page, '年月', 'date')?.start
+    if (!title || !url || !date) fail(where, '名前・URL・年月のどれかがありません')
+    acts.push({ date: date.slice(0, 7), title, url })
+  }
+  acts.sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title, 'ja'))
+  fs.writeFileSync(path.join(root, 'content/activities.json'), `[\n${acts.map((a) => `  ${JSON.stringify(a)}`).join(',\n')}\n]\n`)
+
+  return { written: files.map((f) => f.slug), removed: gone.map((g) => g.slice(0, -3)), activities: acts.length }
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
@@ -239,7 +255,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   }
   try {
     const r = await exportNotion(path.resolve(root), { allowRemove: process.argv.includes('--allow-remove') })
-    console.log(`export: ${r.written.length} projects${r.removed.length ? `、消したもの ${r.removed.join(', ')}` : ''}`)
+    console.log(`export: ${r.written.length} projects・${r.activities} activities${r.removed.length ? `、消したもの ${r.removed.join(', ')}` : ''}`)
   } catch (e) {
     if (e instanceof ContentError) {
       console.error(`内容の決まりに合いません\n  ${e.message}`)
