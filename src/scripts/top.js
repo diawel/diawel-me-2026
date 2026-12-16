@@ -113,10 +113,10 @@ if (kv && !reduce) {
   kv.addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && release())
 }
 
-// ダークでは、ポインタのまわりを光らせる。描いた点をぼかして、まわりだけ切り抜いて足す（色は点の色のまま）。強さは4コマで付けて、離れると4コマで消す
+// ダークでは、ポインタのまわりを光らせる。描いた点をぼかして、まわりだけ切り抜き、スクリーンで重ねる（ホバーの光と同じ作り方。色は点の色のまま）。強さは4コマで付けて、離れると4コマで消す
 const LAMP = 180 // 光の半径（px）
 const BLUR = 10 // ぼかし（px）
-const GAIN = 1.5 // 足す強さ（1で1回分）
+const GAIN = 0.8 // 重ねる強さ（ホバーの光と同じ）
 let lampA = 0
 const glow = document.createElement('canvas')
 function drawKV() {
@@ -150,11 +150,9 @@ function drawKV() {
   g.fillRect(0, 0, glow.width, glow.height)
   ctx.save()
   ctx.setTransform(1, 0, 0, 1, 0, 0)
-  ctx.globalCompositeOperation = 'lighter'
-  for (let a = GAIN; a > 0; a--) {
-    ctx.globalAlpha = Math.min(1, a)
-    ctx.drawImage(glow, 0, 0)
-  }
+  ctx.globalCompositeOperation = 'screen'
+  ctx.globalAlpha = GAIN
+  ctx.drawImage(glow, 0, 0)
   ctx.restore()
 }
 
