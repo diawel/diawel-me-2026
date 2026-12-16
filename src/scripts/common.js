@@ -20,8 +20,10 @@ function fillTo(t, on) {
   else if (now === 1 && !on) t.style.backgroundPosition = '100% 0'
   t.style.backgroundSize = `${on * 100}% 100%`
   const steps = on ? [0.4375, 0.75, 0.9375, 1].filter((v) => v > now) : [0.5625, 0.25, 0.0625, 0].filter((v) => v < now)
-  if (!steps.length || reduce.matches) return
-  t.animate([now, ...steps].map((v) => ({ backgroundSize: `${v * 100}% 100%`, easing: 'step-end' })), (steps.length * 1000) / FPS)
+  // 抜けきったら手で付けた値を消す（メールアドレスのように、帯の付く字がリンクも兼ねるとき、リンクのホバーの帯を邪魔しない）
+  const clear = () => { if (!on) t.style.removeProperty('background-size'), t.style.removeProperty('background-position') }
+  if (!steps.length || reduce.matches) return clear()
+  t.animate([now, ...steps].map((v) => ({ backgroundSize: `${v * 100}% 100%`, easing: 'step-end' })), (steps.length * 1000) / FPS).onfinish = clear
 }
 const target = (b) => b.closest('p, li, dd')?.querySelector('.copy-target')
 const hit = (e, on) => {
