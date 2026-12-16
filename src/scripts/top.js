@@ -55,12 +55,13 @@ function startTime() {
 // 位置はどちらも画面の上の座標で見る。スマホではスクロールを止めず（passiveで見るだけ）、スクロールで指が画面の上を動いた分も効く。
 // マウスはホイールでスクロールしただけでは動かない
 const R = 84 // 触れたところから効く半径（px）
-const flow = { cols: 0, rows: 0, dx: null, dy: null, vx: null, vy: null, last: null, moves: [], gx: 0, gy: 0, tx: 0, ty: 0 }
-const grab = (x, y) => { flow.last = [x, y] }
+const flow = { cols: 0, rows: 0, dx: null, dy: null, vx: null, vy: null, last: null, lamp: null, moves: [], gx: 0, gy: 0, tx: 0, ty: 0 }
+const grab = (x, y) => { flow.last = [x, y]; flow.lamp = [x, y] }
 function drag(x, y) {
   if (!flow.last) return
   flow.moves.push([x, y, x - flow.last[0], y - flow.last[1]])
   flow.last = [x, y]
+  flow.lamp = [x, y]
 }
 const release = () => { flow.last = null }
 function stepFlow() {
@@ -112,18 +113,25 @@ if (kv && !reduce) {
   kv.addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && release())
 }
 
+// ダークでは、ポインタのまわりを光らせる（点を増やし、ホロを明るくする）。強さは4コマで付けて、離れると4コマで消す
+const LAMP = 130 // 光の半径（px）
+let lampA = 0
 function drawKV() {
   if (!kv) return
   const { ctx, w, h } = fit(kv), c = theme(), tone = t / 480, k = scale()
+  lampA = dark.matches && flow.last ? Math.min(1, lampA + 0.25) : Math.max(0, lampA - 0.25)
+  const rect = kv.getBoundingClientRect(), lx = flow.lamp ? flow.lamp[0] - rect.left : 0, ly = flow.lamp ? flow.lamp[1] - rect.top : 0
   const cols = Math.floor(w / CELL), rows = Math.floor(h / CELL)
   const ox = Math.floor((w - cols * CELL) / 2), oy = Math.floor((h - rows * CELL) / 2)
   ctx.clearRect(0, 0, w, h)
   for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
     const q = j * cols + i, sx = flow.dx && flow.cols === cols ? flow.dx[q] : 0, sy = flow.dy && flow.cols === cols ? flow.dy[q] : 0
     const x = ox + i * CELL, y = oy + j * CELL, th = bayer(i, j), px = (x - flow.gx - sx) / k, py = (y - flow.gy - sy) / k
-    const n = field(px, py, t), I = lit(n)
+    const d2 = lampA ? ((x - lx) ** 2 + (y - ly) ** 2) / (LAMP * LAMP) : 1, g = d2 < 1 ? lampA * (1 - d2) ** 2 : 0
+    const n = field(px, py, t), I0 = lit(n), I = Math.min(1, I0 + g * 0.9)
     if (0.2 + I * 0.95 <= th) continue
-    ctx.fillStyle = I > 0.6 && th > 1.45 - I ? c.glint : I > 0.18 ? holo(n * 4 + px / 900 + (1 - I) * 1.6, tone, c.holoL) : c.base
+    // きらめき（ダークでは抜け）は光で増やさない
+    ctx.fillStyle = I0 > 0.6 && th > 1.45 - I0 ? c.glint : I > 0.18 ? holo(n * 4 + px / 900 + (1 - I) * 1.6, tone, c.holoL + g * 40) : c.base
     ctx.fillRect(x, y, CELL - 1, CELL - 1)
   }
 }
