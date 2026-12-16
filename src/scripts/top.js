@@ -113,9 +113,11 @@ if (kv && !reduce) {
   kv.addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && release())
 }
 
-// ダークでは、ポインタのまわりを光らせる（点を増やし、ホロを明るくする）。強さは4コマで付けて、離れると4コマで消す
+// ダークでは、ポインタのまわりを光らせる。描いた点をぼかして、まわりだけ切り抜いて足す（色は点の色のまま）。強さは4コマで付けて、離れると4コマで消す
 const LAMP = 130 // 光の半径（px）
+const BLUR = 6 // ぼかし（px）
 let lampA = 0
+const glow = document.createElement('canvas')
 function drawKV() {
   if (!kv) return
   const { ctx, w, h } = fit(kv), c = theme(), tone = t / 480, k = scale()
@@ -127,13 +129,30 @@ function drawKV() {
   for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
     const q = j * cols + i, sx = flow.dx && flow.cols === cols ? flow.dx[q] : 0, sy = flow.dy && flow.cols === cols ? flow.dy[q] : 0
     const x = ox + i * CELL, y = oy + j * CELL, th = bayer(i, j), px = (x - flow.gx - sx) / k, py = (y - flow.gy - sy) / k
-    const d2 = lampA ? ((x - lx) ** 2 + (y - ly) ** 2) / (LAMP * LAMP) : 1, g = d2 < 1 ? lampA * (1 - d2) ** 2 : 0
-    const n = field(px, py, t), I0 = lit(n), I = Math.min(1, I0 + g * 0.9)
+    const n = field(px, py, t), I = lit(n)
     if (0.2 + I * 0.95 <= th) continue
-    // きらめき（ダークでは抜け）は光で増やさない
-    ctx.fillStyle = I0 > 0.6 && th > 1.45 - I0 ? c.glint : I > 0.18 ? holo(n * 4 + px / 900 + (1 - I) * 1.6, tone, c.holoL + g * 40) : c.base
+    ctx.fillStyle = I > 0.6 && th > 1.45 - I ? c.glint : I > 0.18 ? holo(n * 4 + px / 900 + (1 - I) * 1.6, tone, c.holoL) : c.base
     ctx.fillRect(x, y, CELL - 1, CELL - 1)
   }
+  if (!lampA) return
+  glow.width = kv.width
+  glow.height = kv.height
+  const g = glow.getContext('2d'), dpr = kv.width / w
+  g.filter = `blur(${BLUR * dpr}px)`
+  g.drawImage(kv, 0, 0)
+  g.filter = 'none'
+  g.globalCompositeOperation = 'destination-in'
+  const m = g.createRadialGradient(lx * dpr, ly * dpr, 0, lx * dpr, ly * dpr, LAMP * dpr)
+  m.addColorStop(0, `rgba(0,0,0,${lampA})`)
+  m.addColorStop(1, 'rgba(0,0,0,0)')
+  g.fillStyle = m
+  g.fillRect(0, 0, glow.width, glow.height)
+  ctx.save()
+  ctx.setTransform(1, 0, 0, 1, 0, 0)
+  ctx.globalCompositeOperation = 'lighter'
+  ctx.drawImage(glow, 0, 0)
+  ctx.drawImage(glow, 0, 0)
+  ctx.restore()
 }
 
 // ---- カード：アイコンは小さなホロ箔。模様はプロジェクトごとに違う（斜めの縞・中心から広がる輪・うねる波） ----
