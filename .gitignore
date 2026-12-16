@@ -6,3 +6,6 @@ dist/
 src/data/site.json
 public/img/
 .cloudflare/
+# publish.mjs が作るもの
+.publish/
+public/git/
