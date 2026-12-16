@@ -154,7 +154,7 @@ function drawTile(tile) {
 }
 
 // ---- カード：触れると、字のかたちの点（KVと同じ6pxの格子）を灰色で敷く。ライトだけ（ダークはCSSの光） ----
-// 墨の濃いマス（字の内側）から4コマで出し、出きったあとは1pxずつずらして取った4つの型を3fpsで取り替え続ける。離すと4コマで消す
+// 左上から字の並びの順に、字をなぞるように4コマで出す。出ている間はずっと、1pxずつずらして取った4つの型を3fpsで取り替え続ける。離すと4コマで消す
 const inks = new Map()
 const WIGGLE = 4 // 12fpsで4コマごと＝3fps
 function inkMask(row, canvas, dx, dy) {
@@ -164,7 +164,7 @@ function inkMask(row, canvas, dx, dy) {
   c.height = rows * CELL * S
   const ctx = c.getContext('2d')
   ctx.scale(S, S)
-  const walk = document.createTreeWalker(row.querySelector('.card-text'), NodeFilter.SHOW_TEXT), range = document.createRange()
+  const walk = document.createTreeWalker(row.querySelector('.card-text'), NodeFilter.SHOW_TEXT), range = document.createRange(), boxes = []
   for (let n; (n = walk.nextNode()); ) {
     const box = n.parentElement.getBoundingClientRect(), cs = getComputedStyle(n.parentElement)
     // canvasは375・540のような中間の太さを受け付けないので100刻みに丸める
@@ -177,17 +177,23 @@ function inkMask(row, canvas, dx, dy) {
       // 「…」で省いて見えていない字は入れない
       if (!q.width || q.left + q.width / 2 > box.right || q.top + q.height / 2 > box.bottom) continue
       ctx.fillText(n.data[k], q.left - cr.left + dx, q.top - cr.top + asc + dy)
+      boxes.push([q.left - cr.left + dx, q.top - cr.top + dy, q.right - cr.left + dx, q.bottom - cr.top + dy])
     }
   }
   const px = ctx.getImageData(0, 0, c.width, c.height).data, W = c.width, CS = CELL * S, cells = []
-  let top = 1
   for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
     let n = 0
     for (let y = j * CS; y < (j + 1) * CS; y++) for (let x = i * CS; x < (i + 1) * CS; x++) if (px[(y * W + x) * 4 + 3] > 128) n++
-    if (n >= 3) { cells.push([i, j, n]); top = Math.max(top, n) }
+    if (n < 3) continue
+    // 出る順：マスの中心にいちばん近い字が、何文字目か。Bayerで少し混ぜて、段の境目をばらす
+    const cx = (i + 0.5) * CELL, cy = (j + 0.5) * CELL
+    let best = 0, bd = Infinity
+    boxes.forEach(([x0, y0, x1, y1], k) => {
+      const d = Math.max(x0 - cx, 0, cx - x1) + Math.max(y0 - cy, 0, cy - y1)
+      if (d < bd) { bd = d; best = k }
+    })
+    cells.push([i, j, 0.9 * (best / boxes.length) + 0.08 * bayer(i, j)])
   }
-  // 出る順：墨の濃いマスほど早い。Bayerで混ぜて、段ごとにばらけて出る
-  for (const q of cells) q[2] = 0.72 * (1 - q[2] / top) + 0.26 * bayer(q[0], q[1])
   return cells
 }
 function inkGo(row, on) {
@@ -202,10 +208,8 @@ function inkGo(row, on) {
 function inkStep() {
   for (const [row, it] of inks) {
     if (it.q.length) it.L = it.q.shift()
-    else if (it.L >= 1 && !reduce) {
-      if (++it.f % WIGGLE === 0) it.w = (it.w + 1 + Math.floor(Math.random() * 3)) % 4
-    }
-    if (it.L < 1) it.w = 0
+    // 出ている途中も消えている途中も、型を取り替え続ける
+    if (it.L > 0 && !reduce && ++it.f % WIGGLE === 0) it.w = (it.w + 1 + Math.floor(Math.random() * 3)) % 4
     const { ctx, w, h } = fit(it.canvas)
     ctx.clearRect(0, 0, w, h)
     ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fill')
