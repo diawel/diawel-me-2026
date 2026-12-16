@@ -16,14 +16,16 @@ a{color:var(--fg);text-decoration:none}
 @media (hover:none){a:active,.copy:active,.chip:active{filter:var(--glow)}}
 .copy:focus-visible{filter:var(--glow)}
 /* ダークで光が消えるときは、フィルターを差し替えて4コマ（56→25→6→0%・12fps）で消す。
-   離した瞬間に--kを3→2→1→0と段で下げ（整数のtransition）、その値でフィルターを選ぶ（if()）。transitionは値が変わったときだけ動くので、読み込んだときは光らない。
-   if()のないブラウザでは、この行が無視されて一瞬で消える */
-@property --k{syntax:'<integer>';inherits:false;initial-value:0}
+   差し替えはアニメーション（--f）で、読み込んだときにも走る。それを見せるのは、離してから4コマの間だけ--gateが残っているとき（transitionの待ち時間）。
+   --gateがnoneだと「none url(...)」という無効な値になってフィルターなしになるので、両方がそろったときだけ光る。passは何も変えないフィルター */
+@property --gate{syntax:'<url> | none';inherits:false;initial-value:none}
+@property --f{syntax:'<url> | none';inherits:false;initial-value:none}
+@keyframes glow-out{0%{--f:url(#glow-56)}25%{--f:url(#glow-25)}50%{--f:url(#glow-6)}75%,to{--f:url(#pass)}}
 @media (prefers-color-scheme:dark) and (prefers-reduced-motion:no-preference){
-  a,.copy,.chip{transition:--k calc(4s / 12) steps(4,jump-start);filter:if(style(--k:3):url(#glow-56);style(--k:2):url(#glow-25);style(--k:1):url(#glow-6);else:none)}
-  @media (hover:hover){a:hover,.copy:hover,.chip:hover{--k:4;transition:none}}
-  @media (hover:none){a:active,.copy:active,.chip:active{--k:4;transition:none}}
-  .copy:focus-visible{--k:4;transition:none}
+  a,.copy,.chip{animation:glow-out calc(4s / 12) step-end;transition:--gate 0s calc(4s / 12) allow-discrete;filter:var(--gate) var(--f)}
+  @media (hover:hover){a:hover,.copy:hover,.chip:hover{--gate:url(#pass);transition:none;animation:none}}
+  @media (hover:none){a:active,.copy:active,.chip:active{--gate:url(#pass);transition:none;animation:none}}
+  .copy:focus-visible{--gate:url(#pass);transition:none;animation:none}
 }
 /* ライトの字のリンク（絞り込みのボタンは除く）は、版ずれの代わりに［コピー］と同じ灰色の帯を敷く（字の大きさの7/6の高さで上下中央）。カードは字のかたちの点を敷く（top.js） */
 @media (prefers-color-scheme:light){
