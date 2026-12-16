@@ -154,9 +154,9 @@ function drawTile(tile) {
 }
 
 // ---- カード：触れると、字のかたちの点（KVと同じ6pxの格子）を灰色で敷く。ライトだけ（ダークはCSSの光） ----
-// 左上から字の並びの順に、字をなぞるように4コマで出す。出ている間はずっと、1pxずつずらして取った4つの型を3fpsで取り替え続ける。離すと4コマで消す
+// 左上から字の並びの順に、字をなぞるように4コマで出す。出ている間はずっと、1pxずつずらして取った4つの型から、マスごとにばらばらに12fpsで選び直す。離すと4コマで消す
 const inks = new Map()
-const WIGGLE = 4 // 12fpsで4コマごと＝3fps
+const WIGGLE = 1 // 何コマごとに取り替えるか（1なら12fps）
 function inkMask(row, canvas, dx, dy) {
   const cr = canvas.getBoundingClientRect(), cols = Math.ceil(cr.width / CELL), rows = Math.ceil(cr.height / CELL), S = 2
   const c = document.createElement('canvas')
@@ -199,8 +199,20 @@ function inkMask(row, canvas, dx, dy) {
 function inkGo(row, on) {
   if (on && dark.matches) return
   let it = inks.get(row)
-  if (!it) inks.set(row, (it = { canvas: row.querySelector('.ink'), L: 0, q: [], w: 0, f: 0 }))
-  if (on || !it.masks) it.masks = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([dx, dy]) => inkMask(row, it.canvas, dx, dy))
+  if (!it) inks.set(row, (it = { canvas: row.querySelector('.ink'), L: 0, q: [], f: 0 }))
+  if (on || !it.cells) {
+    // 4つの型をマスごとにまとめる。rs[m] は型 m でそのマスが出る順（そのマスがない型は Infinity）
+    const cells = new Map()
+    ;[[0, 0], [1, 0], [0, 1], [1, 1]].forEach(([dx, dy], m) => {
+      for (const [i, j, r] of inkMask(row, it.canvas, dx, dy)) {
+        const k = i * 4096 + j
+        if (!cells.has(k)) cells.set(k, [i, j, [Infinity, Infinity, Infinity, Infinity]])
+        cells.get(k)[2][m] = r
+      }
+    })
+    it.cells = [...cells.values()]
+    it.pick = new Uint8Array(it.cells.length)
+  }
   // 出すときは 44%→75%→94%→100%、消すときは 56%→25%→6%→0%。途中で向きが変わったら残りの段だけ
   it.q = reduce ? [on] : on ? [0.4375, 0.75, 0.9375, 1].filter((v) => v > it.L) : [0.5625, 0.25, 0.0625, 0].filter((v) => v < it.L)
   if (reduce) inkStep()
@@ -209,11 +221,12 @@ function inkStep() {
   for (const [row, it] of inks) {
     if (it.q.length) it.L = it.q.shift()
     // 出ている途中も消えている途中も、型を取り替え続ける
-    if (it.L > 0 && !reduce && ++it.f % WIGGLE === 0) it.w = (it.w + 1 + Math.floor(Math.random() * 3)) % 4
+    // マスごとにばらばらの型を選ぶので、字の縁がマスごとに別々に揺れる
+    if (it.L > 0 && !reduce && ++it.f % WIGGLE === 0) for (let k = 0; k < it.pick.length; k++) it.pick[k] = (Math.random() * 4) | 0
     const { ctx, w, h } = fit(it.canvas)
     ctx.clearRect(0, 0, w, h)
     ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fill')
-    for (const [i, j, r] of it.masks[it.w]) if (r < it.L) ctx.fillRect(i * CELL, j * CELL, CELL - 1, CELL - 1)
+    it.cells.forEach(([i, j, rs], k) => rs[it.pick[k]] < it.L && ctx.fillRect(i * CELL, j * CELL, CELL - 1, CELL - 1))
     if (!it.L && !it.q.length) inks.delete(row)
   }
 }
