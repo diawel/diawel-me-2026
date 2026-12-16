@@ -105,7 +105,7 @@ export function blocksToMd(blocks, where, slug, images = []) {
       const url = d.type === 'file' ? d.file.url : d.external.url
       // ファイルの名前は、Notionのファイルごとの識別子から作る。画像を差し替えると名前も変わる
       const id = d.type === 'file' ? new URL(url).pathname.split('/').at(-2) : b.id
-      const name = `${id.replace(/-/g, '').slice(0, 12)}.jpg`
+      const name = `${id.replace(/-/g, '').slice(-12)}.jpg` // IDの頭は時刻なので、ランダムな末尾を使う
       images.push({ block: b.id, url, name })
       out.push(`![${escMd(plain(d.caption)).replace(/\n/g, ' ')}](${slug}/${name})`)
     } else {

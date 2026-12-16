@@ -20,7 +20,7 @@ test('Notionのブロックを、prepare が読める Markdown にする', () =>
       blk('bulleted_list_item', { rich_text: [t('- b')] }),
       blk('numbered_list_item', { rich_text: [t('c')] }),
       blk('code', { rich_text: [t('x = 1\n```')], language: 'python' }),
-      blk('image', { type: 'file', file: { url: 'https://prod-files-secure.s3.us-west-2.amazonaws.com/ws/0123abcd-4567-89ef-0123-456789abcdef/IMG.png?X=1' }, caption: [t('キャプション')] }),
+      blk('image', { type: 'file', file: { url: 'https://prod-files-secure.s3.us-west-2.amazonaws.com/ws/0123abcd-4567-89ef-cdef-0123456789ab/IMG.png?X=1' }, caption: [t('キャプション')] }),
     ],
     't',
     'proj',
@@ -33,9 +33,9 @@ test('Notionのブロックを、prepare が読める Markdown にする', () =>
   assert.match(b[2].html, /2025\. 年号/)
   assert.match(b[4].html, /<li>- b<\/li>/)
   assert.match(b[6].html, /x = 1\n```/)
-  assert.equal(b[7].src, 'proj/0123abcd4567.jpg')
+  assert.equal(b[7].src, 'proj/0123456789ab.jpg')
   assert.equal(b[7].caption, 'キャプション')
-  assert.equal(images[0].name, '0123abcd4567.jpg')
+  assert.equal(images[0].name, '0123456789ab.jpg')
 })
 
 test('決まりにないブロックと装飾は止める', () => {
