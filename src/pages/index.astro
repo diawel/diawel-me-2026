@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro'
 import Logo from '../components/Logo.astro'
 import Copy from '../components/Copy.astro'
+import Ext from '../components/Ext.astro'
 import site from '../data/site.json'
 import { SOCIAL, GIT, MAIL, PROMPT, DESCRIPTION } from '../lib/site.js'
 // トップに載せるのはピンしたものだけ。並びは更新順
@@ -13,7 +14,7 @@ const pinned = site.projects.filter((p) => p.pinned)
     <h1 class="hero-name"><Logo /></h1>
     <p style="font-size: var(--fs-lead)">{DESCRIPTION}</p>
   </div>
-  <p class="social">{SOCIAL.map(([n, u]) => <a class="u" href={u}>{n}</a>)}</p>
+  <p class="social">{SOCIAL.map(([n, u]) => <a class="u" href={u}>{n}<Ext /></a>)}</p>
 </section>
 
 <div class="kv" aria-hidden="true"><canvas id="kv"></canvas></div>
@@ -55,7 +56,7 @@ const pinned = site.projects.filter((p) => p.pinned)
   <div class="col">
     <h2 class="sub small" style="font-weight: 375">活動</h2>
     <ul class="list">
-      {site.activities.map((a) => <li class="act"><span class="sub num">{a.dateLabel}</span><a class="u" href={a.url}>{a.title}</a></li>)}
+      {site.activities.map((a) => <li class="act"><span class="sub num">{a.dateLabel}</span><a class="u" href={a.url}>{a.title}<Ext /></a></li>)}
     </ul>
   </div>
   <div class="col">

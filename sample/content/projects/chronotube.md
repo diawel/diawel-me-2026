@@ -5,6 +5,8 @@ pinned: true
 status: 休止
 tags: [Web]
 started: 2025-11-02
+services:
+  - https://chronotube.diawel.me
 repositories:
   - https://github.com/diawel/chronotube
 ---

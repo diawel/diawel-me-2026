@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro'
 import Copy from '../../components/Copy.astro'
+import Ext from '../../components/Ext.astro'
 import site from '../../data/site.json'
 export function getStaticPaths() {
   return site.projects.map((p) => ({ params: { slug: p.slug }, props: { p } }))
@@ -12,6 +13,7 @@ const { p } = Astro.props
   <p class="sub small"><a class="u sub" href="/projects">プロジェクト</a> / {p.slug}</p>
   <h1 class="title">{p.title}</h1>
   <p style="font-size: var(--fs-lead)">{p.summary}</p>
+  {p.services.length > 0 && <ul class="services">{p.services.map((s) => <li><a class="u" href={s.url}>{s.service}で開く<Ext /></a></li>)}</ul>}
 </section>
 
 <!-- 左は本文とリンク、右は状態〜更新とこのページ。右カラムはスクロールしても横に残る。
@@ -64,6 +66,8 @@ const { p } = Astro.props
 
 <style>
 .head{display:flex;flex-direction:column;gap:12px}
+/* サービスはリポジトリより大事なので、説明文のすぐ下に横に並べる */
+.services{display:flex;flex-wrap:wrap;gap:4px 32px;margin-top:4px}
 .title{font-size:var(--fs-h1);line-height:1.2}
 .meta{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:8px 16px}
 .meta dt{color:var(--sub);font-size:var(--fs-small);padding-top:3px}

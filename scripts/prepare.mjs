@@ -26,6 +26,10 @@ export function normalizeUrl(u) {
 }
 
 const SERVICES = { 'github.com': 'GitHub', 'zenn.dev': 'Zenn', 'note.com': 'note', 'makerworld.com': 'MakerWorld', 'x.com': 'X' }
+// サービスの置き場所。知らないホストは自分のWebサービスとして「Web」
+const STORES = { 'chromewebstore.google.com': 'Chromeウェブストア', 'apps.apple.com': 'App Store', 'play.google.com': 'Google Play' }
+export const storeOf = (u) => STORES[new URL(u).hostname] ?? 'Web'
+
 export const serviceOf = (u) => {
   const h = new URL(u).hostname.replace(/^www\./, '')
   return SERVICES[h] ?? h
@@ -167,6 +171,11 @@ export async function prepare(root, outFile, publicDir) {
     const tags = fm.tags ?? []
     const started = String(fm.started)
     const groups = resolveLinks(fm, links, file)
+    const services = (fm.services ?? []).map((it) => {
+      const own = typeof it === 'string' ? { url: it } : it
+      if (!own?.url) fail(file, 'services の項目に url がありません')
+      return { url: own.url, service: own.service ?? storeOf(own.url) }
+    })
 
     const body = parseBody(m[2], file)
     for (const b of body.filter((b) => b.type === 'image')) {
@@ -181,7 +190,7 @@ export async function prepare(root, outFile, publicDir) {
       .sort()
     const updated = dates.at(-1) ?? started
 
-    projects.push({ slug, title: fm.title, summary: fm.summary, pinned: !!fm.pinned, status: fm.status, tags, started, startedLabel: formatDate(started), updated, updatedLabel: formatDate(updated), groups, body })
+    projects.push({ slug, title: fm.title, summary: fm.summary, pinned: !!fm.pinned, status: fm.status, tags, started, startedLabel: formatDate(started), updated, updatedLabel: formatDate(updated), services, groups, body })
   }
   projects.sort((a, b) => b.updated.localeCompare(a.updated) || a.slug.localeCompare(b.slug))
 

@@ -50,6 +50,8 @@ code,.copy-target{font-size:.9375em}
 .site-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;color:var(--sub);font-size:var(--fs-small)}
 /* ページを移動するリンクは下線、その場で動くものは［ ］。どちらも触れると薄くなる */
 .u{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+/* ↗は文字と同じ太さと色。最後の文字に続けて折り返す */
+.ext{width:1em;height:1em;margin-left:.2em;vertical-align:-.15em;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 /* ［コピー］は文の直後に置く。押すと［コピーしました］に変わるので、外側の枠で長いほうの幅を取っておき、折り返しが変わらないようにする。押せる高さは上下の余白で44px確保し、行の高さには影響させない */
 .copy-slot{display:inline-block;min-width:9em}
 .copy-gap{word-spacing:.25em}
