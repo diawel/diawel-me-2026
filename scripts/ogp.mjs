@@ -31,10 +31,10 @@ p{margin:0}
 /* コマンドのベースラインを名前のベースラインにそろえる */
 .cmd{position:absolute;right:96px;bottom:89px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:24px;line-height:1.4;font-weight:400;color:#5d5d5d}
 .pad{position:absolute;inset:0;padding:72px 80px;display:flex;flex-direction:column;gap:16px}
-.meta{font-size:30px;color:#5d5d5d}
-/* 長い名前・説明は省いて、下のサイト名を押し出さない */
-.name{font-size:88px;font-weight:540;line-height:1.25;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-.sum{font-size:32px;line-height:1.5;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.meta{font-size:30px;color:#5d5d5d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 長い名前・説明は2行で省いて、下のサイト名を押し出さない。分類は1行。下の余白は、省いたときにgやjの下が切れないように */
+.name{font-size:88px;font-weight:540;line-height:1.25;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;padding-bottom:.12em;margin-bottom:-.12em}
+.sum{font-size:32px;line-height:1.5;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
 .foot{margin-top:auto}
 </style></head><body>${body}</body></html>`
 
