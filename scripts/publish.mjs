@@ -36,14 +36,13 @@ const parseUnits = (t) =>
     return { start: +start, end: +end, sha, packs }
   })
 
-// 配信中のリポジトリのファイルを読む。URL なら Access のサービストークンを付けられる。ないものは null
+// 配信中のリポジトリのファイルを読む。ないものは null
 async function read(src, rel) {
   if (!/^https?:\/\//.test(src)) {
     const f = path.join(src, rel)
     return fs.existsSync(f) ? fs.readFileSync(f) : null
   }
-  const headers = process.env.CF_ACCESS_CLIENT_ID ? { 'CF-Access-Client-Id': process.env.CF_ACCESS_CLIENT_ID, 'CF-Access-Client-Secret': process.env.CF_ACCESS_CLIENT_SECRET } : {}
-  const r = await fetch(`${src.replace(/\/$/, '')}/${rel}`, { headers, redirect: 'manual' })
+  const r = await fetch(`${src.replace(/\/$/, '')}/${rel}`, { redirect: 'manual' })
   if (r.status === 404) return null
   if (!r.ok) throw new Error(`${src}/${rel} が ${r.status} でした`)
   return Buffer.from(await r.arrayBuffer())

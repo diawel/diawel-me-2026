@@ -8,8 +8,8 @@ export default defineConfig({
     compatibilityDate: '2026-12-16',
     // /projects/chronotube → chronotube.html（末尾の / なし）。ないページは 404.html
     assets: { htmlHandling: 'drop-trailing-slash', notFoundHandling: '404-page' },
-    // ponytail: 今は workers.dev だけで、Access で守る。公開するときに diawel.me をつなぐ
-    workersDev: process.env.CF_WORKERS_DEV !== '0',
-    previewUrls: false, // 版ごとのURLは Access の外になりうるので出さない
+    domains: ['diawel.me', 'www.diawel.me'],
+    workersDev: false,
+    previewUrls: false,
   },
 })

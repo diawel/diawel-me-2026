@@ -33,7 +33,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       KIND: ${{ github.event_name == 'schedule' && 'activity' || github.event_name == 'push' && 'rebuild' || inputs.kind }}
-      GIT_URL: ${{ vars.GIT_URL || 'https://diawel.me/git' }}
+      GIT_URL: https://diawel.me/git
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -48,9 +48,6 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           # 非公開のリポジトリの更新日を読むだけ（Contents: Read-only、対象のリポジトリだけ）
           PRIVATE_GITHUB_TOKEN: ${{ secrets.PRIVATE_GITHUB_TOKEN }}
-          # Access で守っている間だけ要る
-          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
-          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
       - if: steps.publish.outputs.changed == 'true' || env.KIND == 'rebuild'
         run: npm run deploy
         env:
