@@ -1,0 +1,5 @@
+# Workers の静的ファイルのヘッダー。拡張子だけでは charset が付かないので、日本語を含む文字のファイルに付ける
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
+/rss.xml
+  Content-Type: application/rss+xml; charset=utf-8
