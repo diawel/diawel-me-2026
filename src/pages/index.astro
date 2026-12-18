@@ -56,7 +56,7 @@ const pinned = site.projects.filter((p) => p.pinned)
   <div class="col">
     <h2 class="sub small" style="font-weight: 375">活動</h2>
     <ul class="list">
-      {site.activities.map((a) => <li class="act"><span class="sub mono">{a.dateLabel}</span>{a.url ? <a class="u" href={a.url}><Ext text={a.title} /></a> : <span>{a.title}</span>}</li>)}
+      {site.activities.map((a) => <li class="act"><span class="sub mono">{a.dateLabel}</span><span>{a.url ? <a class="u" href={a.url}><Ext text={a.title} /></a> : a.title}</span></li>)}
     </ul>
   </div>
   <div class="col">
@@ -96,7 +96,6 @@ const pinned = site.projects.filter((p) => p.pinned)
 .card-meta{margin-top:4px}
 .list{display:flex;flex-direction:column;gap:10px}
 .act{display:grid;grid-template-columns:5em minmax(0,1fr);align-items:start;gap:8px}
-.act .u{justify-self:start}
 /* 2列にすると3枚目が余るので、3列から1列へ飛ぶ */
 /* 1列ではアイコンを左に、テキストはすべて右の列で左をそろえる */
 /* 文字も詰めて、タイトルが少し長くなっても崩れないように（noteの一覧くらいの大きさ） */
