@@ -6,7 +6,8 @@ interface Props { title?: string; description: string; ogp?: string }
 const { title, description, ogp = site.ogp } = Astro.props
 // 区切りは「⋮」（U+22EE）。トップは名前だけ
 const full = title ? `${title} ⋮ Diawel` : 'Diawel'
-const canonical = new URL(Astro.url.pathname, Astro.site).href
+// build.format が file なので pathname は /index.html・/projects/x.html。配るURL（/・/projects/x）に直す
+const canonical = new URL(Astro.url.pathname.replace(/(index)?\.html$/, ''), Astro.site).href
 ---
 <!doctype html>
 <html lang="ja">
