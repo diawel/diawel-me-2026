@@ -10,3 +10,4 @@ public/og/
 # publish.mjs が作るもの
 .publish/
 public/git/
+public/fonts/biz-*.woff2

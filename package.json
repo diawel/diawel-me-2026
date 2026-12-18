@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "node scripts/prepare.mjs && astro dev",
-    "build": "node scripts/prepare.mjs && astro build",
+    "build": "node scripts/prepare.mjs && astro build && node scripts/fonts.mjs",
     "preview": "astro preview",
     "test": "node --test scripts/*.test.mjs",
     "deploy": "npm run build && cf deploy ./dist"
@@ -13,6 +13,7 @@
     "astro": "^7.5.1",
     "marked": "^18.4.1",
     "sharp": "^0.35.6",
+    "subset-font": "^2.10.0",
     "yaml": "^2.9.1"
   },
   "devDependencies": {

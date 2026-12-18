@@ -19,9 +19,9 @@ const logo = (h) => `<svg class="logo" viewBox="0 0 222 54" style="height:${h}px
 const mark = `<svg class="tr" width="55" height="55" viewBox="0 0 55 55">${markCells(0, LIGHT.holoL).map((c) => `<rect x="${c.i * 11}" y="${c.j * 11}" width="10" height="10" fill="${c.color}"/>`).join('')}</svg>`
 
 const page = (body) => `<!doctype html><html lang="ja"><head><meta charset="utf-8">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=block">
 <style>
-@font-face{font-family:'Source Sans 3 adj';font-weight:200 900;src:url(${pathToFileURL(path.join(repo, 'public/fonts/source-sans-3-adj.woff2'))}) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;size-adjust:123.5%}
+/*FONTS*/
+@font-face{font-family:'Source Sans 3 adj';font-weight:200 900;src:url(/fonts/source-sans-3-adj.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;size-adjust:123.5%}
 html,body{margin:0}
 body{width:1200px;height:630px;overflow:hidden;background:#f2f2f2;position:relative;color:#121212;font-family:'Source Sans 3 adj','BIZ UDPGothic',sans-serif;font-weight:375;line-height:1.6;-webkit-font-smoothing:antialiased}
 p{margin:0}
@@ -42,13 +42,16 @@ export const siteOgp = () => page(`${mark}<div class="bl">${logo(80)}</div><p cl
 export const projectOgp = (p) => page(`<div class="pad">${p.tags.length ? `<p class="meta">${esc(p.tags.join(' / '))}</p>` : ''}<p class="name">${esc(p.title)}</p><p class="sum">${esc(p.summary)}</p><div class="foot">${logo(44)}</div></div>`)
 
 // html を撮って dir/<name>-<ハッシュ>.png に置き、/og/… のパスを返す。同じ中身ならそのまま
-export function renderOgp(html, dir, name) {
+// fontCss は和文の書体の @font-face。文字を絞った書体は中身が変わるたびに名前が変わるので、ハッシュには入れない
+export function renderOgp(html, dir, name, fontCss = '') {
   const file = `${name}-${crypto.createHash('sha256').update(html).digest('hex').slice(0, 8)}.png`
   const out = path.join(dir, file)
   if (!fs.existsSync(out)) {
     fs.mkdirSync(dir, { recursive: true })
     const tmp = path.join(dir, `.${name}.html`)
-    fs.writeFileSync(tmp, html)
+    // /fonts/… は public の中のファイルを指す
+    const pub = pathToFileURL(path.join(repo, 'public')).href
+    fs.writeFileSync(tmp, html.replace('/*FONTS*/', fontCss).replaceAll('url(/fonts/', `url(${pub}/fonts/`))
     // virtual-time-budget：Webフォントを読み終えるまで待ってから撮る
     execFileSync(CHROME, ['--headless', '--disable-gpu', '--no-sandbox', '--hide-scrollbars', '--force-device-scale-factor=1', '--window-size=1200,630', '--virtual-time-budget=10000', `--screenshot=${out}`, pathToFileURL(tmp).href], { stdio: 'ignore' })
     fs.rmSync(tmp)

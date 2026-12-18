@@ -28,9 +28,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href
 <link rel="alternate" type="application/rss+xml" title="Diawel" href="/rss.xml" />
 <Favicon />
 <link rel="preload" href="/fonts/source-sans-3-adj.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" />
+<!-- 和文の書体は、サイトで使う文字だけに絞ったもの（scripts/fonts.mjs） -->
+<!-- ビルドの後に、名前にハッシュの入ったものへ書き換わる -->
+<link rel="preload" href="/fonts/biz-400.woff2" as="font" type="font/woff2" crossorigin />
+<style is:inline>@font-face{font-family:'BIZ UDPGothic';font-weight:400;font-display:swap;src:url(/fonts/biz-400.woff2) format('woff2')}@font-face{font-family:'BIZ UDPGothic';font-weight:700;font-display:swap;src:url(/fonts/biz-700.woff2) format('woff2')}</style>
 <!-- 遷移で来たページは、描く前に隠しておき、common.js が上から出す -->
 <script is:inline>document.documentElement.classList.add('js');try{if(sessionStorage.getItem('fade')==='1'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('entering')}catch(e){}</script>
 </head>
