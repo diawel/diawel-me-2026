@@ -91,6 +91,8 @@ const pinned = site.projects.filter((p) => p.pinned)
 /* 行数は固定：タイトル1行・説明2行。超えた分は…で省く（短くても行の高さは取らない） */
 .card-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card-summary{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+/* 縦長のカード（640pxより広い）では概要を2行ぶんの高さにして、下の更新日の行をそろえる */
+@media (min-width:641px){.card-summary{height:2lh}}
 .card-meta{margin-top:4px}
 .list{display:flex;flex-direction:column;gap:10px}
 .act{display:grid;grid-template-columns:5em minmax(0,1fr);align-items:start;gap:8px}

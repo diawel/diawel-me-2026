@@ -8,6 +8,8 @@ test('URLで取得の方法を選ぶ', () => {
   assert.equal(viaOf('https://zenn.dev/diawel/articles/dc66203c49d153'), 'zenn')
   assert.equal(viaOf('https://note.com/diawel/n/nfce54e054e77'), 'note')
   assert.equal(viaOf('https://makerworld.com/en/models/1'), 'ogp')
+  assert.equal(viaOf('https://www.youtube.com/watch?v=abc'), 'youtube')
+  assert.equal(viaOf('https://youtu.be/abc'), 'youtube')
 })
 
 test('GitHubの更新日は、先端のSHAにしたpushの時刻。なければコミットの日付', () => {

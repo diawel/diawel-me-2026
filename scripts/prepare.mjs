@@ -27,7 +27,7 @@ export function normalizeUrl(u) {
   return x.href.replace(/\/$/, '')
 }
 
-const SERVICES = { 'github.com': 'GitHub', 'zenn.dev': 'Zenn', 'note.com': 'note', 'makerworld.com': 'MakerWorld', 'x.com': 'X' }
+const SERVICES = { 'github.com': 'GitHub', 'zenn.dev': 'Zenn', 'note.com': 'note', 'makerworld.com': 'MakerWorld', 'x.com': 'X', 'youtube.com': 'YouTube', 'youtu.be': 'YouTube' }
 // サービスの置き場所。知らないホストは自分のWebサービスとして「Web」
 const STORES = { 'chromewebstore.google.com': 'Chromeウェブストア', 'apps.apple.com': 'App Store', 'play.google.com': 'Google Play' }
 export const storeOf = (u) => STORES[new URL(u).hostname] ?? 'Web'
@@ -184,7 +184,9 @@ export async function prepare(root, outFile, publicDir) {
     const services = (fm.services ?? []).map((it) => {
       const own = typeof it === 'string' ? { url: it } : it
       if (!own?.url) fail(file, 'services の項目に url がありません')
-      return { url: own.url, service: own.service ?? storeOf(own.url) }
+      // 出すのは題（Notionの「タイトル」で上書きできる）。題が取れなければ置き場所の名前
+      const got = links[normalizeUrl(own.url)] ?? {}
+      return { url: own.url, title: own.title ?? got.title ?? own.service ?? storeOf(own.url), service: own.service ?? storeOf(own.url) }
     })
 
     const body = parseBody(m[2], file)

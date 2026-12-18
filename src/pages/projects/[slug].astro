@@ -12,8 +12,8 @@ const { p } = Astro.props
 <section class="head">
   <p class="sub small"><a class="u sub" href="/projects">プロジェクト</a> / {p.slug}</p>
   <h1 class="title">{p.title}</h1>
-  <p style="font-size: var(--fs-lead)">{p.summary}</p>
-  {p.services.length > 0 && <ul class="services">{p.services.map((s) => <li><a class="u" href={s.url}><Ext text={`${s.service}で開く`} /></a></li>)}</ul>}
+  <p>{p.summary}</p>
+  {p.services.length > 0 && <ul class="services">{p.services.map((s) => <li><a class="u" href={s.url}><Ext text={s.title} /></a></li>)}</ul>}
 </section>
 
 <!-- 左は本文とリンク、右は状態〜更新とこのページ。右カラムはスクロールしても横に残る。
@@ -41,7 +41,7 @@ const { p } = Astro.props
         {p.groups.map((g) => (
           <>
             <dt>{g.label}</dt>
-            <dd><ul>{g.items.map((i) => <li><a class="u" href={i.url}>{i.title}</a><span class="src">{i.service}</span></li>)}</ul></dd>
+            <dd><ul>{g.items.map((i) => <li><a class="u" href={i.url}>{i.title}</a><span class="gap"> </span><span class="src">{i.service}</span></li>)}</ul></dd>
           </>
         ))}
       </dl>
@@ -78,7 +78,9 @@ const { p } = Astro.props
 .side-page :global(.copy-slot){margin-left:0}
 .back{display:inline-flex;align-items:center;gap:.4em}
 .icon{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.src{color:var(--sub);font-size:var(--fs-small);margin-left:.5em;white-space:nowrap}
+/* 題とサービス名のあいだは空白で空ける（折り返したとき行頭が空かないように。margin だと空く） */
+.gap{word-spacing:.3em}
+.src{color:var(--sub);font-size:var(--fs-small);white-space:nowrap}
 .detail{display:grid;grid-template-columns:minmax(0,680px) minmax(0,1fr);column-gap:80px;align-items:start}
 .main{display:flex;flex-direction:column;gap:48px}
 .body{display:flex;flex-direction:column;gap:24px}

@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url'
 import YAML from 'yaml'
 import { ContentError, normalizeUrl, serviceOf } from './prepare.mjs'
 
-const KEYS = ['articles', 'videos', 'repositories', 'models', 'links']
+const KEYS = ['services', 'articles', 'videos', 'repositories', 'models', 'links']
 const UA = { 'User-Agent': 'diawel.me-activity' }
 
 // 日付は日本時間の日だけ
@@ -51,6 +51,12 @@ async function note([, key]) {
   return { title: d.name, service: 'note', published: jstDate(d.publish_at) }
 }
 
+// ---- YouTube：oEmbed の題（ページはCookieの同意画面などで題が取れないことがある） ----
+async function youtube(_, url) {
+  const o = await getJson(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(url)}`)
+  return { title: o.title, service: 'YouTube' }
+}
+
 // ---- ほか：OGPの og:title、なければ <title> ----
 const unescape = (s) => s.replace(/&(#x?[0-9a-f]+|amp|lt|gt|quot|apos|#39);/gi, (_, e) => ({ amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" })[e.toLowerCase()] ?? String.fromCodePoint(e[1].toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10)))
 export function ogTitle(html) {
@@ -75,6 +81,7 @@ const FETCHERS = [
   ['github', GITHUB_REPO, github],
   ['zenn', /^https:\/\/zenn\.dev\/[^/]+\/articles\/([^/#?]+)/i, zenn],
   ['note', /^https:\/\/note\.com\/[^/]+\/n\/(n[0-9a-z]+)/i, note],
+  ['youtube', /^https:\/\/(?:(?:www\.|m\.)?youtube\.com\/(?:watch|shorts\/|live\/)|youtu\.be\/)/i, youtube],
 ]
 export const viaOf = (url) => FETCHERS.find(([, re]) => re.test(url))?.[0] ?? 'ogp'
 
@@ -106,7 +113,8 @@ function collectRefs(root) {
       for (const it of fm[k] ?? []) {
         const own = typeof it === 'string' ? { url: it } : it
         const key = normalizeUrl(own.url)
-        refs.set(key, { url: own.url, manualTitle: refs.get(key)?.manualTitle || !!own.title, file: f })
+        // サービスは題が取れなくても置き場所の名前で出せるので止めない
+        refs.set(key, { url: own.url, manualTitle: refs.get(key)?.manualTitle || !!own.title || k === 'services', file: f })
       }
   }
   return refs
