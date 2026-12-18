@@ -1,5 +1,5 @@
 // 和文の書体（BIZ UDPゴシック）を、サイトで使う文字だけに絞って自分で配る
-//   prepare（開発とOGP用）：データとテンプレートの文字で public/fonts/biz-400.woff2・biz-700.woff2 を作る（多めに入る）
+//   prepare（開発用）：データとテンプレートの文字で public/fonts/biz-400.woff2・biz-700.woff2 を作る（多めに入る）
 //   ビルドの後（node scripts/fonts.mjs）：dist に出た文字だけで作り直し、名前に中身のハッシュを入れて HTML の参照を書き換える
 //   （文字が増えればURLも変わり、古い控えに引きずられない）
 import fs from 'node:fs'
@@ -17,8 +17,6 @@ const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e
 const uniq = (s) => [...new Set([...ASCII, ...s])].filter((c) => c >= ' ').join('')
 const subset = (w, text) => subsetFont(fs.readFileSync(path.join(repo, 'scripts/fonts/biz', WEIGHTS[w])), text, { targetFormat: 'woff2' })
 
-export const bizFaces = (fonts) =>
-  Object.entries(fonts).map(([w, u]) => `@font-face{font-family:'BIZ UDPGothic';font-weight:${w};font-display:swap;src:url(${u}) format('woff2')}`).join('')
 export const DEV_FONTS = { 400: '/fonts/biz-400.woff2', 700: '/fonts/biz-700.woff2' }
 
 export async function devFonts(data, publicDir) {

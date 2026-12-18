@@ -42,16 +42,16 @@ export const siteOgp = () => page(`${mark}<div class="bl">${logo(80)}</div><p cl
 export const projectOgp = (p) => page(`<div class="pad">${p.tags.length ? `<p class="meta">${esc(p.tags.join(' / '))}</p>` : ''}<p class="name">${esc(p.title)}</p><p class="sum">${esc(p.summary)}</p><div class="foot">${logo(44)}</div></div>`)
 
 // html を撮って dir/<name>-<ハッシュ>.png に置き、/og/… のパスを返す。同じ中身ならそのまま
-// fontCss は和文の書体の @font-face。文字を絞った書体は中身が変わるたびに名前が変わるので、ハッシュには入れない
-export function renderOgp(html, dir, name, fontCss = '') {
+export function renderOgp(html, dir, name) {
   const file = `${name}-${crypto.createHash('sha256').update(html).digest('hex').slice(0, 8)}.png`
   const out = path.join(dir, file)
   if (!fs.existsSync(out)) {
     fs.mkdirSync(dir, { recursive: true })
     const tmp = path.join(dir, `.${name}.html`)
-    // /fonts/… は public の中のファイルを指す
+    // 書体はこのマシンのファイルを指す（場所はマシンごとに違うので、ハッシュの後で入れる）。和文は絞らずに元の書体をそのまま使う
     const pub = pathToFileURL(path.join(repo, 'public')).href
-    fs.writeFileSync(tmp, html.replace('/*FONTS*/', fontCss).replaceAll('url(/fonts/', `url(${pub}/fonts/`))
+    const biz = (w, f) => `@font-face{font-family:'BIZ UDPGothic';font-weight:${w};src:url(${pathToFileURL(path.join(repo, 'scripts/fonts/biz', f)).href}) format('truetype')}`
+    fs.writeFileSync(tmp, html.replace('/*FONTS*/', biz(400, 'BIZUDPGothic-Regular.ttf') + biz(700, 'BIZUDPGothic-Bold.ttf')).replaceAll('url(/fonts/', `url(${pub}/fonts/`))
     // virtual-time-budget：Webフォントを読み終えるまで待ってから撮る
     execFileSync(CHROME, ['--headless', '--disable-gpu', '--no-sandbox', '--hide-scrollbars', '--force-device-scale-factor=1', '--window-size=1200,630', '--virtual-time-budget=10000', `--screenshot=${out}`, pathToFileURL(tmp).href], { stdio: 'ignore' })
     fs.rmSync(tmp)
