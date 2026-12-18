@@ -119,7 +119,7 @@ export function commit(repo, { subject, body, author = BOT }) {
   git(repo, 'add', '-A')
   if (spawnSync('git', ['-C', repo, 'diff', '--cached', '--quiet']).status === 0) return false
   const env = { ...process.env, TZ: 'Asia/Tokyo', GIT_AUTHOR_NAME: author[0], GIT_AUTHOR_EMAIL: author[1], GIT_COMMITTER_NAME: BOT[0], GIT_COMMITTER_EMAIL: BOT[1] }
-  else delete env.GIT_AUTHOR_DATE
+  delete env.GIT_AUTHOR_DATE
   delete env.GIT_COMMITTER_DATE
   execFileSync('git', ['-C', repo, 'commit', '-q', '--no-verify', '-F', '-'], { input: body ? `${subject}\n\n${body}\n` : `${subject}\n`, env })
   return true
