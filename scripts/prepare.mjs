@@ -132,8 +132,10 @@ function lastCommitDate(root, file) {
 
 const KINDS = [
   ['articles', '記事'],
+  ['videos', '動画'],
   ['repositories', 'リポジトリ'],
   ['models', '3Dモデル'],
+  ['links', '関連リンク'],
 ]
 
 function resolveLinks(fm, links, file) {
@@ -189,9 +191,9 @@ export async function prepare(root, outFile, publicDir) {
       Object.assign(b, await prepareImage(src, path.join(publicDir, 'img', slug), `/img/${slug}`))
     }
 
-    // 更新日（並べ替え・表示）はプロジェクトそのものの日付：リポジトリの更新・記事の公開日のうち一番新しいもの。なければ開始日
+    // 更新日（並べ替え・表示）はプロジェクトそのものの日付：リポジトリの更新・記事と動画の公開日のうち一番新しいもの。なければ開始日
     // 変更日（sitemapのlastmod）は、それとこのページのコミット（Notionでの編集）の新しい方
-    const updated = latest(groups.flatMap((g) => g.items.map((i) => (g.key === 'articles' ? i.published : g.key === 'repositories' ? i.updated : null)))) ?? started
+    const updated = latest(groups.flatMap((g) => g.items.map((i) => (['articles', 'videos'].includes(g.key) ? i.published : g.key === 'repositories' ? i.updated : null)))) ?? started
     const modified = latest([updated, lastCommitDate(root, file)])
 
     projects.push({ slug, title: fm.title, summary: fm.summary, pinned: !!fm.pinned, status: fm.status, tags, started, startedLabel: formatDate(started), updated, updatedLabel: formatDate(updated), modified, services, groups, body })

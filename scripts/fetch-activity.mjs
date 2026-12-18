@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url'
 import YAML from 'yaml'
 import { ContentError, normalizeUrl, serviceOf } from './prepare.mjs'
 
-const KEYS = ['articles', 'repositories', 'models']
+const KEYS = ['articles', 'videos', 'repositories', 'models', 'links']
 const UA = { 'User-Agent': 'diawel.me-activity' }
 
 // 日付は日本時間の日だけ

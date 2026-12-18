@@ -153,8 +153,10 @@ async function linkItem(id, where) {
 const RELATIONS = [
   ['services', 'サービス'],
   ['articles', '記事'],
+  ['videos', '動画'],
   ['repositories', 'リポジトリ'],
   ['models', '3Dモデル'],
+  ['links', '関連リンク'],
 ]
 
 export async function projectToFile(page) {
