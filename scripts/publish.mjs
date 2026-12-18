@@ -115,11 +115,10 @@ export function assemble(repo, manifest, out) {
 const BOT = ['diawel.me[bot]', 'noreply@diawel.me']
 
 // 変わっていれば1コミット積んで true
-export function commit(repo, { subject, body, author = BOT, authorDate }) {
+export function commit(repo, { subject, body, author = BOT }) {
   git(repo, 'add', '-A')
   if (spawnSync('git', ['-C', repo, 'diff', '--cached', '--quiet']).status === 0) return false
   const env = { ...process.env, TZ: 'Asia/Tokyo', GIT_AUTHOR_NAME: author[0], GIT_AUTHOR_EMAIL: author[1], GIT_COMMITTER_NAME: BOT[0], GIT_COMMITTER_EMAIL: BOT[1] }
-  if (authorDate) env.GIT_AUTHOR_DATE = authorDate
   else delete env.GIT_AUTHOR_DATE
   delete env.GIT_COMMITTER_DATE
   execFileSync('git', ['-C', repo, 'commit', '-q', '--no-verify', '-F', '-'], { input: body ? `${subject}\n\n${body}\n` : `${subject}\n`, env })
@@ -153,7 +152,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       const { changes, warnings } = await fetchActivity(repo)
       for (const w of warnings) console.error(`取れなかった: ${w}`)
       const lines = [r.removed.length && `消したプロジェクト：${r.removed.join('、')}`, ...changes].filter(Boolean)
-      done = commit(repo, { subject: 'content を公開', body: lines.join('\n'), author: ['Diawel', 'contact@diawel.me'], authorDate: process.env.PUBLISHED_AT })
+      done = commit(repo, { subject: 'content を公開', body: lines.join('\n'), author: ['Diawel', 'contact@diawel.me'] })
     } else if (kind === 'activity') {
       const { changes, warnings } = await fetchActivity(repo, { refresh: true })
       for (const w of warnings) console.error(`取れなかった（前の値のまま）: ${w}`)
