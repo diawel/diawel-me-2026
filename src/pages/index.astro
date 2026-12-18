@@ -56,7 +56,7 @@ const pinned = site.projects.filter((p) => p.pinned)
   <div class="col">
     <h2 class="sub small" style="font-weight: 375">活動</h2>
     <ul class="list">
-      {site.activities.map((a) => <li class="act"><span class="sub mono">{a.dateLabel}</span><a class="u" href={a.url}><Ext text={a.title} /></a></li>)}
+      {site.activities.map((a) => <li class="act"><span class="sub mono">{a.dateLabel}</span>{a.url ? <a class="u" href={a.url}><Ext text={a.title} /></a> : <span>{a.title}</span>}</li>)}
     </ul>
   </div>
   <div class="col">

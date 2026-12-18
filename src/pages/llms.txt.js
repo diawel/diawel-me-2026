@@ -16,7 +16,7 @@ ${site.projects.map((p) => `- [${p.title}](${u(`/projects/${p.slug}`)}): ${p.sum
 
 ## 活動
 
-${site.activities.map((a) => `- [${a.title}](${a.url}): ${a.dateLabel}`).join('\n')}
+${site.activities.map((a) => `- ${a.url ? `[${a.title}](${a.url})` : a.title}: ${a.dateLabel}`).join('\n')}
 
 ## 連絡先
 

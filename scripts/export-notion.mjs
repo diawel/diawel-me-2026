@@ -239,8 +239,9 @@ export async function exportNotion(root) {
     const where = `Notion 活動「${title}」`
     const url = prop(page, 'URL', 'url')
     const date = prop(page, '年月', 'date')?.start
-    if (!title || !url || !date) fail(where, '名前・URL・年月のどれかがありません')
-    acts.push({ date: date.slice(0, 7), title, url })
+    if (!title || !date) fail(where, '名前か年月がありません')
+    // URLはなくてもよい（リンクなしで出す）
+    acts.push({ date: date.slice(0, 7), title, ...(url && { url }) })
   }
   acts.sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title, 'ja'))
   fs.writeFileSync(path.join(root, 'content/activities.json'), `[\n${acts.map((a) => `  ${JSON.stringify(a)}`).join(',\n')}\n]\n`)
