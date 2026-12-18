@@ -39,8 +39,8 @@ jobs:
       KIND: ${{ github.event_name == 'schedule' && 'activity' || github.event_name == 'push' && 'rebuild' || inputs.kind }}
       GIT_URL: ${{ vars.GIT_URL || 'https://diawel.me/git' }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
