@@ -108,7 +108,7 @@ export function blocksToMd(blocks, where, slug, images = []) {
       const url = d.type === 'file' ? d.file.url : d.external.url
       // ファイルの名前は、Notionのファイルごとの識別子から作る。画像を差し替えると名前も変わる
       const id = d.type === 'file' ? new URL(url).pathname.split('/').at(-2) : b.id
-      const name = `${id.replace(/-/g, '').slice(-12)}.jpg` // IDの頭は時刻なので、ランダムな末尾を使う
+      const name = `${id.replace(/-/g, '').slice(-12)}.webp` // IDの頭は時刻なので、ランダムな末尾を使う
       images.push({ block: b.id, url, name })
       out.push(`![${escMd(plain(d.caption)).replace(/\n/g, ' ')}](${slug}/${name})`)
     } else {
@@ -216,7 +216,7 @@ export async function projectToFile(page) {
   return { slug, md: `---\n${yaml}---\n${body.trim() ? body : ''}`, images }
 }
 
-// 画像はメタデータを消し、長い辺を2560pxまでに縮小した高画質のJPEGにする。名前が同じなら同じ画像なので、取り直さない
+// 画像はメタデータを消し、長い辺を2560pxまでに縮小した高画質のWebPにする（透過は残す）。名前が同じなら同じ画像なので、取り直さない
 async function saveImage(img, dir) {
   const out = path.join(dir, img.name)
   if (fs.existsSync(out)) return
@@ -226,8 +226,7 @@ async function saveImage(img, dir) {
   await sharp(Buffer.from(await res.arrayBuffer()))
     .rotate()
     .resize({ width: MAX_SIDE, height: MAX_SIDE, fit: 'inside', withoutEnlargement: true })
-    .flatten({ background: '#ffffff' })
-    .jpeg({ quality: 90, mozjpeg: true })
+    .webp({ quality: 90 }) // 透過はそのまま残す
     .toFile(out)
 }
 

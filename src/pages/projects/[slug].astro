@@ -97,8 +97,11 @@ figure{margin:8px 0;display:flex;flex-direction:column;gap:8px}
 .frame img{position:relative;display:block;width:100%;height:auto}
 :global(.js) .frame img{opacity:0}
 :global(.js) .frame img.loaded{animation:imgIn .333s step-end forwards}
+/* 透過した画像の下にぼかしが透けないよう、本物が出たらぼかしは逆の順で消す。JSがなければぼかしは出さない */
+.frame:has(img.loaded)::before{animation:imgIn .333s step-end reverse forwards}
+:global(html:not(.js)) .frame::before{display:none}
 @keyframes imgIn{0%{opacity:0}25%{opacity:.4375}50%{opacity:.75}75%{opacity:.9375}100%{opacity:1}}
-@media (prefers-reduced-motion:reduce){:global(.js) .frame img.loaded{animation:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){:global(.js) .frame img.loaded{animation:none;opacity:1}.frame:has(img.loaded)::before{animation:none;opacity:0}}
 figcaption{color:var(--sub);font-size:var(--fs-small)}
 @media (max-width:1080px){.detail{grid-template-columns:minmax(0,1fr);row-gap:48px}.side{display:contents}.side-meta{order:-1}.main{order:0}.side-page{order:1}}
 </style>

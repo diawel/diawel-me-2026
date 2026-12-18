@@ -33,9 +33,9 @@ test('Notionのブロックを、prepare が読める Markdown にする', () =>
   assert.match(b[2].html, /2025\. 年号/)
   assert.match(b[4].html, /<li>- b<\/li>/)
   assert.match(b[6].html, /x = 1\n```/)
-  assert.equal(b[7].src, 'proj/0123456789ab.jpg')
+  assert.equal(b[7].src, 'proj/0123456789ab.webp')
   assert.equal(b[7].caption, 'キャプション')
-  assert.equal(images[0].name, '0123456789ab.jpg')
+  assert.equal(images[0].name, '0123456789ab.webp')
 })
 
 test('決まりにないブロックと装飾は止める', () => {

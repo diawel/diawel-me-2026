@@ -1,7 +1,6 @@
 // サイトのあちこちで使う固定の値
-// ponytail: X・noteのURLは仮。正しいものに直す
 export const SOCIAL = [
-  ['X', 'https://x.com/diawel'],
+  ['X', 'https://x.com/satelliteon'],
   ['note', 'https://note.com/diawel'],
   ['GitHub', 'https://github.com/diawel'],
 ]
