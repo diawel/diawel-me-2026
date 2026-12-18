@@ -137,14 +137,33 @@ const linkPage = (id) => pageCache.get(id) ?? pageCache.set(id, api('GET', `page
 const linkUrl = (p) => plain(prop(p, 'URL', 'title')).trim()
 const trashed = (p) => p.in_trash || p.archived
 
+// GitHubのリポジトリは、GitHubの公開設定に従う。外から見えると確かめられたものだけ出す（404なら非公開として扱う）。
+// ほかのエラーで決められなければ止める。GitHub以外のURLはいつも公開
+const publicCache = new Map()
+async function isPublic(url) {
+  const m = url.match(GITHUB_REPO)
+  if (!m) return true
+  if (!publicCache.has(url))
+    publicCache.set(
+      url,
+      fetch(`https://api.github.com/repos/${m[1]}/${m[2]}`, { headers: process.env.GITHUB_TOKEN ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {} }).then(async (res) => {
+        if (res.status === 404) return false
+        if (!res.ok) throw new Error(`GitHubのリポジトリが公開かどうか分かりません（${res.status}）`)
+        return !(await res.json()).private
+      }),
+    )
+  return publicCache.get(url)
+}
+
 const linkCache = new Map()
 async function linkItem(id, where) {
   if (!linkCache.has(id)) {
     const p = await linkPage(id)
-    // ゴミ箱のリンクはリレーションに残っていても出さない。「非公開」のリンクはURLも存在も書かない（日付だけ exportHidden で使う）
-    if (trashed(p) || prop(p, '非公開', 'checkbox')) return linkCache.set(id, null).get(id)
+    // ゴミ箱のリンクはリレーションに残っていても出さない。非公開のリポジトリはURLも存在も書かない（日付だけ exportHidden で使う）
+    if (trashed(p)) return linkCache.set(id, null).get(id)
     const url = linkUrl(p)
     if (!/^https?:\/\//.test(url)) fail(where, `リンクのURLが正しくありません: ${url}`)
+    if (!(await isPublic(url))) return linkCache.set(id, null).get(id)
     const item = { url }
     const title = text(p, 'タイトル')
     const service = text(p, 'サービス')
@@ -212,7 +231,7 @@ async function saveImage(img, dir) {
     .toFile(out)
 }
 
-// ---- 「非公開」のリンク（GitHubの非公開リポジトリ）----
+// ---- 非公開のリポジトリ ----
 // リポジトリの名前も存在も公開用リポジトリに出さず、更新日だけを activity/updated.json（slug → 日付）に書く。
 // 読むのは PRIVATE_GITHUB_TOKEN（対象のリポジトリの Contents を読めるだけのトークン）。取れなければ前の値のまま。
 // 変わっても、コミットのメッセージには書かない
@@ -227,14 +246,12 @@ export async function exportHidden(root) {
     for (const [, name] of RELATIONS)
       for (const r of prop(page, name, 'relation')) {
         const p = await linkPage(r.id)
-        if (!trashed(p) && prop(p, '非公開', 'checkbox')) urls.push(linkUrl(p))
+        if (!trashed(p) && !(await isPublic(linkUrl(p)))) urls.push(linkUrl(p))
       }
     const dates = []
     for (const url of urls) {
-      const m = url.match(GITHUB_REPO)
-      if (!m) fail(`Notion「${slug}」`, '「非公開」にできるのはGitHubのリポジトリだけです')
       try {
-        dates.push((await github(m, url, process.env.PRIVATE_GITHUB_TOKEN)).updated)
+        dates.push((await github(url.match(GITHUB_REPO), url, process.env.PRIVATE_GITHUB_TOKEN)).updated)
       } catch (e) {
         warnings.push(`${slug}: 非公開のリンクの日付を取れませんでした（${e.message.split(' ')[0]}）`)
         if (old[slug]) dates.push(old[slug])

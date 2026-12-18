@@ -89,7 +89,8 @@ export async function fetchOne(url) {
 // 変わったところの1行。GitHubは「owner/repo 旧SHA → 新SHA」
 export function changeLine(key, old, now) {
   if (!old) return `＋ ${now.title}（${key}）`
-  if (!now) return `－ ${old.title ?? key}（${key}）`
+  // 外したリンクは名前を書かない（非公開にしたリポジトリの名前を残さないため）
+  if (!now) return `－ ${old.service ?? 'リンク'}のリンクを1件外しました`
   if (old.ref && now.ref && old.ref !== now.ref) return `${now.title} ${old.ref.slice(0, 7)} → ${now.ref.slice(0, 7)}`
   const diff = ['title', 'service', 'published', 'updated', 'ref', 'via'].filter((k) => old[k] !== now[k]).map((k) => `${k} ${old[k] ?? '（なし）'} → ${now[k] ?? '（なし）'}`)
   return diff.length ? `${now.title}：${diff.join('、')}` : null

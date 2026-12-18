@@ -31,4 +31,5 @@ test('変わったところの1行', () => {
   assert.equal(changeLine('k', { title: 't', updated: '2026-01-01' }, { title: 't', updated: '2026-02-01' }), 't：updated 2026-01-01 → 2026-02-01')
   assert.equal(changeLine('k', { title: 't' }, { title: 't' }), null)
   assert.equal(changeLine('k', undefined, { title: 't' }), '＋ t（k）')
+  assert.equal(changeLine('https://github.com/diawel/x', { title: 'diawel/x', service: 'GitHub' }, undefined), '－ GitHubのリンクを1件外しました')
 })
