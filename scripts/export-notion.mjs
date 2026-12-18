@@ -203,7 +203,7 @@ async function saveImage(img, dir) {
     .toFile(out)
 }
 
-export async function exportNotion(root, { allowRemove = false } = {}) {
+export async function exportNotion(root) {
   const projDir = path.join(root, 'content/projects')
   const pages = await all('POST', `data_sources/${PROJECTS}/query`, { filter: { property: '公開', checkbox: { equals: true } } })
   const files = []
@@ -214,10 +214,9 @@ export async function exportNotion(root, { allowRemove = false } = {}) {
     slugs.add(f.slug)
   }
 
-  // 公開していたページが消えると、そのURLが切れる。slug の変更もここで見つかる。わざと消すときだけ allowRemove
+  // 公開を外したか slug を変えたページは消す（コミットのメッセージに残る）
   fs.mkdirSync(projDir, { recursive: true })
   const gone = fs.readdirSync(projDir).filter((f) => f.endsWith('.md') && !slugs.has(f.slice(0, -3)))
-  if (gone.length && !allowRemove) fail('公開中のページ', `書き出すと消えます（slug を変えたか、公開を外した）: ${gone.join(', ')}。消してよいときは --allow-remove を付けてください`)
 
   for (const f of files) {
     const dir = path.join(projDir, f.slug)
@@ -252,11 +251,11 @@ export async function exportNotion(root, { allowRemove = false } = {}) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const root = process.argv[2]
   if (!root || !process.env.NOTION_TOKEN) {
-    console.error('使い方：NOTION_TOKEN=… node scripts/export-notion.mjs <公開用リポジトリのパス> [--allow-remove]')
+    console.error('使い方：NOTION_TOKEN=… node scripts/export-notion.mjs <公開用リポジトリのパス>')
     process.exit(2)
   }
   try {
-    const r = await exportNotion(path.resolve(root), { allowRemove: process.argv.includes('--allow-remove') })
+    const r = await exportNotion(path.resolve(root))
     console.log(`export: ${r.written.length} projects・${r.activities} activities${r.removed.length ? `、消したもの ${r.removed.join(', ')}` : ''}`)
   } catch (e) {
     if (e instanceof ContentError) {

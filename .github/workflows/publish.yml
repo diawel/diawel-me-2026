@@ -15,10 +15,6 @@ on:
         description: 公開用リポジトリを新しく作る（配信中のものがあれば止まる）
         type: boolean
         default: false
-      allow_remove:
-        description: 公開済みのプロジェクトを消してもよい
-        type: boolean
-        default: false
       published_at:
         description: Notion で公開を押した日時（コミットの作成者の日時。空なら今）
         type: string
@@ -50,7 +46,7 @@ jobs:
           cache: npm
       - run: npm ci
       - id: publish
-        run: node scripts/publish.mjs "$KIND" --from "$GIT_URL" ${{ inputs.init && '--init' || '' }} ${{ inputs.allow_remove && '--allow-remove' || '' }}
+        run: node scripts/publish.mjs "$KIND" --from "$GIT_URL" ${{ inputs.init && '--init' || '' }}
         env:
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
           PUBLISHED_AT: ${{ inputs.published_at }}

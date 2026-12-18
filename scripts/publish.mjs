@@ -1,5 +1,5 @@
 // 公開用リポジトリに1回＝1コミット積み、git の dumb HTTP で配る形（public/git）に書き出す
-// 使い方：node scripts/publish.mjs content|activity|rebuild [--from <URLかパス>] [--init] [--allow-remove]
+// 使い方：node scripts/publish.mjs content|activity|rebuild [--from <URLかパス>] [--init]
 //   content  … Notion から書き出したものと、増えた・消えた参照の activity（NOTION_TOKEN が要る）
 //   activity … 外の値を取り直し、変わったときだけ積む
 //   rebuild  … 何も積まず、配信中のものを取り込むだけ（サイトのコードだけ変えたとき）
@@ -131,7 +131,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const kind = args[0]
   const from = args.includes('--from') ? args[args.indexOf('--from') + 1] : 'https://diawel.me/git'
   if (!['content', 'activity', 'rebuild'].includes(kind) || (kind === 'content' && !process.env.NOTION_TOKEN)) {
-    console.error('使い方：[NOTION_TOKEN=…] node scripts/publish.mjs content|activity|rebuild [--from <URLかパス>] [--init] [--allow-remove]')
+    console.error('使い方：[NOTION_TOKEN=…] node scripts/publish.mjs content|activity|rebuild [--from <URLかパス>] [--init]')
     process.exit(2)
   }
   const site = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
@@ -149,7 +149,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 
     let done = false
     if (kind === 'content') {
-      const r = await exportNotion(repo, { allowRemove: args.includes('--allow-remove') })
+      const r = await exportNotion(repo)
       const { changes, warnings } = await fetchActivity(repo)
       for (const w of warnings) console.error(`取れなかった: ${w}`)
       const lines = [r.removed.length && `消したプロジェクト：${r.removed.join('、')}`, ...changes].filter(Boolean)
