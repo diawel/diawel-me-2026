@@ -116,7 +116,10 @@ async function prepareImage(srcFile, outDir, publicBase) {
   return { src: last, srcset: srcset.join(', '), width, height, lqip: `data:image/webp;base64,${lqip.toString('base64')}` }
 }
 
-// ---- 更新日：content の最後のコミット・リポジトリの更新・記事の公開日のうち一番新しいもの ----
+// ---- 日付の一番新しいもの（YYYY-MM-DD）。なければ undefined ----
+const latest = (ds) => ds.filter(Boolean).map((d) => String(d).slice(0, 10)).sort().at(-1)
+
+// content の最後のコミットの日付
 // content のリポジトリ（root/.git）があるときだけ。サンプルではコミットの日付を使わない
 function lastCommitDate(root, file) {
   if (!fs.existsSync(path.join(root, '.git'))) return null
@@ -186,13 +189,12 @@ export async function prepare(root, outFile, publicDir) {
       Object.assign(b, await prepareImage(src, path.join(publicDir, 'img', slug), `/img/${slug}`))
     }
 
-    const dates = [lastCommitDate(root, file), ...groups.flatMap((g) => g.items.map((i) => (g.key === 'articles' ? i.published : g.key === 'repositories' ? i.updated : null)))]
-      .filter(Boolean)
-      .map((d) => String(d).slice(0, 10))
-      .sort()
-    const updated = dates.at(-1) ?? started
+    // 更新日（並べ替え・表示）はプロジェクトそのものの日付：リポジトリの更新・記事の公開日のうち一番新しいもの。なければ開始日
+    // 変更日（sitemapのlastmod）は、それとこのページのコミット（Notionでの編集）の新しい方
+    const updated = latest(groups.flatMap((g) => g.items.map((i) => (g.key === 'articles' ? i.published : g.key === 'repositories' ? i.updated : null)))) ?? started
+    const modified = latest([updated, lastCommitDate(root, file)])
 
-    projects.push({ slug, title: fm.title, summary: fm.summary, pinned: !!fm.pinned, status: fm.status, tags, started, startedLabel: formatDate(started), updated, updatedLabel: formatDate(updated), services, groups, body })
+    projects.push({ slug, title: fm.title, summary: fm.summary, pinned: !!fm.pinned, status: fm.status, tags, started, startedLabel: formatDate(started), updated, updatedLabel: formatDate(updated), modified, services, groups, body })
   }
   projects.sort((a, b) => b.updated.localeCompare(a.updated) || a.slug.localeCompare(b.slug))
 
