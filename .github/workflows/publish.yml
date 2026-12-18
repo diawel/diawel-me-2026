@@ -19,6 +19,10 @@ on:
         description: 公開済みのプロジェクトを消してもよい
         type: boolean
         default: false
+      published_at:
+        description: Notion で公開を押した日時（コミットの作成者の日時。空なら今）
+        type: string
+        default: ''
   schedule:
     - cron: '0 */6 * * *'
   push:
@@ -49,6 +53,7 @@ jobs:
         run: node scripts/publish.mjs "$KIND" --from "$GIT_URL" ${{ inputs.init && '--init' || '' }} ${{ inputs.allow_remove && '--allow-remove' || '' }}
         env:
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          PUBLISHED_AT: ${{ inputs.published_at }}
           GITHUB_TOKEN: ${{ github.token }}
           # Access で守っている間だけ要る
           CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
