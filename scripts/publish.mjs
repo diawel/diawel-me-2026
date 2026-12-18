@@ -107,6 +107,8 @@ export function assemble(repo, manifest, out) {
     }
   fs.writeFileSync(path.join(out, 'HEAD'), 'ref: refs/heads/main\n')
   fs.writeFileSync(path.join(out, 'info/refs'), `${git(repo, 'rev-parse', 'main').trim()}\trefs/heads/main\n`)
+  // 別の置き場はないと、空のファイルで答える。404（404ページ）を返すと、HTTP/2 の git clone がそこで止まる
+  for (const f of ['objects/info/alternates', 'objects/info/http-alternates']) fs.writeFileSync(path.join(out, f), '')
   fs.writeFileSync(path.join(out, 'objects/info/packs'), `${packs.map((p) => `P ${p}\n`).join('')}\n`)
   fs.writeFileSync(path.join(out, 'units'), manifest.map((u) => `${u.start} ${u.end} ${u.sha} ${u.packs.join(' ')}\n`).join(''))
 }
