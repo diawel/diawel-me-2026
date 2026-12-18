@@ -8,7 +8,7 @@ export function getStaticPaths() {
 }
 const { p } = Astro.props
 ---
-<Base title={p.title} description={p.summary}>
+<Base title={p.title} description={p.summary} ogp={p.ogp}>
 <section class="head">
   <p class="sub small"><a class="u sub" href="/projects">プロジェクト</a> / {p.slug}</p>
   <h1 class="title">{p.title}</h1>

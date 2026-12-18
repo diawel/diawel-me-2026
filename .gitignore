@@ -5,6 +5,7 @@ dist/
 # prepare.mjs が作るもの
 src/data/site.json
 public/img/
+public/og/
 .cloudflare/
 # publish.mjs が作るもの
 .publish/

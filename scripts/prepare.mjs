@@ -5,6 +5,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
+import { siteOgp, projectOgp, renderOgp } from './ogp.mjs'
 import { marked } from 'marked'
 import YAML from 'yaml'
 import sharp from 'sharp'
@@ -199,8 +200,15 @@ export async function prepare(root, outFile, publicDir) {
   for (const p of projects) for (const t of p.tags) count.set(t, (count.get(t) ?? 0) + 1)
   const tags = [...count].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ja')).map(([t]) => t)
 
+  // OGP画像。いまの中身に当たらない古い画像は消す
+  const ogDir = path.join(publicDir, 'og')
+  const ogp = renderOgp(siteOgp(), ogDir, 'site')
+  for (const p of projects) p.ogp = renderOgp(projectOgp(p), ogDir, p.slug)
+  const keep = new Set([ogp, ...projects.map((p) => p.ogp)].map((u) => path.basename(u)))
+  for (const f of fs.readdirSync(ogDir)) if (!keep.has(f)) fs.rmSync(path.join(ogDir, f))
+
   // 活動の年月は 2025.06。等幅で桁をそろえるので0埋めのまま
-  const data = { projects, tags, statuses: STATUSES, activities: activities.map((a) => ({ ...a, dateLabel: String(a.date).slice(0, 7).replace('-', '.') })) }
+  const data = { ogp, projects, tags, statuses: STATUSES, activities: activities.map((a) => ({ ...a, dateLabel: String(a.date).slice(0, 7).replace('-', '.') })) }
   fs.mkdirSync(path.dirname(outFile), { recursive: true })
   fs.writeFileSync(outFile, JSON.stringify(data, null, 2))
   return data

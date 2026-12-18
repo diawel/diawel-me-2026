@@ -1,8 +1,9 @@
 ---
 import '../styles/global.css'
 import Favicon from '../components/Favicon.astro'
-interface Props { title?: string; description: string }
-const { title, description } = Astro.props
+import site from '../data/site.json'
+interface Props { title?: string; description: string; ogp?: string }
+const { title, description, ogp = site.ogp } = Astro.props
 // 区切りは「⋮」（U+22EE）。トップは名前だけ
 const full = title ? `${title} ⋮ Diawel` : 'Diawel'
 const canonical = new URL(Astro.url.pathname, Astro.site).href
@@ -20,6 +21,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href
 <meta property="og:url" content={canonical} />
 <meta property="og:site_name" content="Diawel" />
 <meta property="og:type" content="website" />
+<meta property="og:image" content={new URL(ogp, Astro.site).href} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
 <meta name="twitter:card" content="summary_large_image" />
 <Favicon />
 <link rel="preload" href="/fonts/source-sans-3-adj.woff2" as="font" type="font/woff2" crossorigin />
