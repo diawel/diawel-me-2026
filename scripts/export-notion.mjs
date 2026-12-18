@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url'
 import YAML from 'yaml'
 import sharp from 'sharp'
 import { ContentError, STATUSES } from './prepare.mjs'
+import { github, GITHUB_REPO } from './fetch-activity.mjs'
 
 export const PROJECTS = '4389853c-e01e-81ed-a14a-000bcdb94c90' // Notion：Masaya > diawel.me > プロジェクト
 export const ACTIVITIES = '4389853c-e01e-8171-97b6-000be9045a7f' // Notion：Masaya > diawel.me > 活動
@@ -131,12 +132,18 @@ const dateOnly = (d, where) => {
   return d.start
 }
 
+const pageCache = new Map()
+const linkPage = (id) => pageCache.get(id) ?? pageCache.set(id, api('GET', `pages/${id}`)).get(id)
+const linkUrl = (p) => plain(prop(p, 'URL', 'title')).trim()
+const trashed = (p) => p.in_trash || p.archived
+
 const linkCache = new Map()
 async function linkItem(id, where) {
   if (!linkCache.has(id)) {
-    const p = await api('GET', `pages/${id}`)
-    if (p.in_trash || p.archived) return linkCache.set(id, null).get(id) // ゴミ箱のリンクはリレーションに残っていても出さない
-    const url = plain(prop(p, 'URL', 'title')).trim()
+    const p = await linkPage(id)
+    // ゴミ箱のリンクはリレーションに残っていても出さない。「非公開」のリンクはURLも存在も書かない（日付だけ exportHidden で使う）
+    if (trashed(p) || prop(p, '非公開', 'checkbox')) return linkCache.set(id, null).get(id)
+    const url = linkUrl(p)
     if (!/^https?:\/\//.test(url)) fail(where, `リンクのURLが正しくありません: ${url}`)
     const item = { url }
     const title = text(p, 'タイトル')
@@ -203,6 +210,43 @@ async function saveImage(img, dir) {
     .flatten({ background: '#ffffff' })
     .jpeg({ quality: 90, mozjpeg: true })
     .toFile(out)
+}
+
+// ---- 「非公開」のリンク（GitHubの非公開リポジトリ）----
+// リポジトリの名前も存在も公開用リポジトリに出さず、更新日だけを activity/updated.json（slug → 日付）に書く。
+// 読むのは PRIVATE_GITHUB_TOKEN（対象のリポジトリの Contents を読めるだけのトークン）。取れなければ前の値のまま。
+// 変わっても、コミットのメッセージには書かない
+export async function exportHidden(root) {
+  const file = path.join(root, 'activity/updated.json')
+  const old = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {}
+  const next = {}
+  const warnings = []
+  for (const page of await all('POST', `data_sources/${PROJECTS}/query`, { filter: { property: '公開', checkbox: { equals: true } } })) {
+    const slug = text(page, 'slug')
+    const urls = []
+    for (const [, name] of RELATIONS)
+      for (const r of prop(page, name, 'relation')) {
+        const p = await linkPage(r.id)
+        if (!trashed(p) && prop(p, '非公開', 'checkbox')) urls.push(linkUrl(p))
+      }
+    const dates = []
+    for (const url of urls) {
+      const m = url.match(GITHUB_REPO)
+      if (!m) fail(`Notion「${slug}」`, '「非公開」にできるのはGitHubのリポジトリだけです')
+      try {
+        dates.push((await github(m, url, process.env.PRIVATE_GITHUB_TOKEN)).updated)
+      } catch (e) {
+        warnings.push(`${slug}: 非公開のリンクの日付を取れませんでした（${e.message.split(' ')[0]}）`)
+        if (old[slug]) dates.push(old[slug])
+      }
+    }
+    const d = dates.sort().at(-1)
+    if (d) next[slug] = d
+  }
+  fs.mkdirSync(path.dirname(file), { recursive: true })
+  const keys = Object.keys(next).sort()
+  fs.writeFileSync(file, keys.length ? `{\n${keys.map((k) => `  ${JSON.stringify(k)}: ${JSON.stringify(next[k])}`).join(',\n')}\n}\n` : '{}\n')
+  return { warnings }
 }
 
 export async function exportNotion(root) {

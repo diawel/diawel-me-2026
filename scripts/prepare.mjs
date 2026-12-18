@@ -162,6 +162,9 @@ export async function prepare(root, outFile, publicDir) {
   const projDir = path.join(root, 'content/projects')
   const linksFile = path.join(root, 'activity/links.json')
   const links = fs.existsSync(linksFile) ? JSON.parse(fs.readFileSync(linksFile, 'utf8')) : {}
+  // 非公開のリポジトリの更新日（slug → 日付）。export-notion.mjs の exportHidden が書く
+  const hiddenFile = path.join(root, 'activity/updated.json')
+  const hidden = fs.existsSync(hiddenFile) ? JSON.parse(fs.readFileSync(hiddenFile, 'utf8')) : {}
   const activitiesFile = path.join(root, 'content/activities.json')
   const activities = fs.existsSync(activitiesFile) ? JSON.parse(fs.readFileSync(activitiesFile, 'utf8')) : []
 
@@ -191,9 +194,9 @@ export async function prepare(root, outFile, publicDir) {
       Object.assign(b, await prepareImage(src, path.join(publicDir, 'img', slug), `/img/${slug}`))
     }
 
-    // 更新日（並べ替え・表示）はプロジェクトそのものの日付：リポジトリの更新・記事と動画の公開日のうち一番新しいもの。なければ開始日
+    // 更新日（並べ替え・表示）はプロジェクトそのものの日付：リポジトリ（非公開のものも）の更新・記事と動画の公開日のうち一番新しいもの。なければ開始日
     // 変更日（sitemapのlastmod）は、それとこのページのコミット（Notionでの編集）の新しい方
-    const updated = latest(groups.flatMap((g) => g.items.map((i) => (['articles', 'videos'].includes(g.key) ? i.published : g.key === 'repositories' ? i.updated : null)))) ?? started
+    const updated = latest([hidden[slug], ...groups.flatMap((g) => g.items.map((i) => (['articles', 'videos'].includes(g.key) ? i.published : g.key === 'repositories' ? i.updated : null)))]) ?? started
     const modified = latest([updated, lastCommitDate(root, file)])
 
     projects.push({ slug, title: fm.title, summary: fm.summary, pinned: !!fm.pinned, status: fm.status, tags, started, startedLabel: formatDate(started), updated, updatedLabel: formatDate(updated), modified, services, groups, body })

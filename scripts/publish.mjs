@@ -9,7 +9,7 @@ import path from 'node:path'
 import { execFileSync, spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { ContentError } from './prepare.mjs'
-import { exportNotion } from './export-notion.mjs'
+import { exportHidden, exportNotion } from './export-notion.mjs'
 import { fetchActivity } from './fetch-activity.mjs'
 
 const git = (repo, ...args) => execFileSync('git', ['-C', repo, ...args], { encoding: 'utf8', maxBuffer: 1 << 28 })
@@ -150,11 +150,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     if (kind === 'content') {
       const r = await exportNotion(repo)
       const { changes, warnings } = await fetchActivity(repo)
-      for (const w of warnings) console.error(`取れなかった: ${w}`)
+      for (const w of [...warnings, ...(await exportHidden(repo)).warnings]) console.error(`取れなかった: ${w}`)
       const lines = [r.removed.length && `消したプロジェクト：${r.removed.join('、')}`, ...changes].filter(Boolean)
       done = commit(repo, { subject: 'content を公開', body: lines.join('\n'), author: ['Diawel', 'contact@diawel.me'] })
     } else if (kind === 'activity') {
       const { changes, warnings } = await fetchActivity(repo, { refresh: true })
+      if (process.env.NOTION_TOKEN) warnings.push(...(await exportHidden(repo)).warnings)
       for (const w of warnings) console.error(`取れなかった（前の値のまま）: ${w}`)
       done = commit(repo, { subject: 'activity を更新', body: changes.join('\n') })
     }

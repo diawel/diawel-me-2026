@@ -30,8 +30,9 @@ export function githubUpdated(activity, sha, commitDate) {
   return jstDate(hit ? hit.timestamp : commitDate)
 }
 
-async function github([, owner, repo]) {
-  const h = process.env.GITHUB_TOKEN ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {}
+// token は、非公開のリポジトリを読むとき（export-notion.mjs の exportHidden）だけ別のものを渡す
+export async function github([, owner, repo], _url, token = process.env.GITHUB_TOKEN) {
+  const h = token ? { Authorization: `Bearer ${token}` } : {}
   const r = await getJson(`https://api.github.com/repos/${owner}/${repo}`, h)
   const head = await getJson(`https://api.github.com/repos/${r.full_name}/commits/${encodeURIComponent(r.default_branch)}`, h)
   const activity = await getJson(`https://api.github.com/repos/${r.full_name}/activity?ref=${encodeURIComponent(`refs/heads/${r.default_branch}`)}&per_page=100`, h).catch(() => [])
@@ -69,8 +70,9 @@ async function ogp(_, url) {
   return { title: ogTitle(await res.text()), service: serviceOf(url) }
 }
 
+export const GITHUB_REPO = /^https:\/\/github\.com\/([^/]+)\/([^/#?]+?)(?:\.git)?\/?$/i
 const FETCHERS = [
-  ['github', /^https:\/\/github\.com\/([^/]+)\/([^/#?]+?)(?:\.git)?\/?$/i, github],
+  ['github', GITHUB_REPO, github],
   ['zenn', /^https:\/\/zenn\.dev\/[^/]+\/articles\/([^/#?]+)/i, zenn],
   ['note', /^https:\/\/note\.com\/[^/]+\/n\/(n[0-9a-z]+)/i, note],
 ]
