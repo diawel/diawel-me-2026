@@ -1,9 +1,17 @@
 ---
 import Base from '../layouts/Base.astro'
+import Ext from '../components/Ext.astro'
 ---
 <Base title="ページが見つかりません" description="ページが見つかりません。">
 <section style="display: flex; flex-direction: column; gap: 12px">
   <h1 style="font-size: var(--fs-h1); line-height: 1.2">ページが見つかりません</h1>
-  <p>URLが変わったか、ページがなくなった可能性があります。<a class="u" href="/">トップへ</a></p>
+  <p>URLが変わったか、ページがなくなった可能性があります。2026年12月にサイトを作り直したので、前のサイトのページは2024.diawel.meに残しています。</p>
+  <p style="display: flex; flex-wrap: wrap; gap: 4px 24px">
+    <a class="u" href="/">トップ</a>
+    <a class="u" href="/projects">すべてのプロジェクト</a>
+    <a class="u" id="old" href="https://2024.diawel.me/"><Ext text="前のサイト" /></a>
+  </p>
 </section>
+<!-- 前のサイトの作品のページ（/works/…）から来たら、前のサイトの同じページへ -->
+<script is:inline>if (location.pathname.startsWith('/works/')) document.getElementById('old').href = 'https://2024.diawel.me' + location.pathname</script>
 </Base>
