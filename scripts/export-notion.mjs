@@ -263,7 +263,7 @@ export async function exportHidden(root) {
   fs.mkdirSync(path.dirname(file), { recursive: true })
   const keys = Object.keys(next).sort()
   fs.writeFileSync(file, keys.length ? `{\n${keys.map((k) => `  ${JSON.stringify(k)}: ${JSON.stringify(next[k])}`).join(',\n')}\n}\n` : '{}\n')
-  console.log(`非公開のリンクの日付：${keys.length}件のプロジェクト`)
+  console.log(`非公開のリンクの日付：${keys.length}件のプロジェクト（${keys.join("、")}）`)
   return { warnings }
 }
 
