@@ -208,8 +208,8 @@ export async function prepare(root, outFile, publicDir) {
   for (const f of fs.readdirSync(ogDir)) if (!keep.has(f)) fs.rmSync(path.join(ogDir, f))
 
   // 活動の年月は 2025.06。等幅で桁をそろえるので0埋めのまま
-  // 公開用リポジトリの最新のコミット日時（content と activity のどちらの publish でも進む）。サンプルにはない
-  const lastCommit = fs.existsSync(path.join(root, '.git')) ? execFileSync('git', ['-C', root, 'log', '-1', '--format=%cI'], { encoding: 'utf8' }).trim() || null : null
+  // 公開用リポジトリの最新のコミットの日付（content と activity のどちらの publish でも進む）。コミットは日本時間で積むので、先頭10文字が日本の日付。サンプルにはない
+  const lastCommit = fs.existsSync(path.join(root, '.git')) ? execFileSync('git', ['-C', root, 'log', '-1', '--format=%cI'], { encoding: 'utf8' }).trim().slice(0, 10) || null : null
   const data = { ogp, lastCommit, projects, tags, statuses: STATUSES, activities: activities.map((a) => ({ ...a, dateLabel: String(a.date).slice(0, 7).replace('-', '.') })) }
   fs.mkdirSync(path.dirname(outFile), { recursive: true })
   fs.writeFileSync(outFile, JSON.stringify(data, null, 2))
