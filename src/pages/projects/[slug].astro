@@ -56,7 +56,7 @@ const { p } = Astro.props
     </dl>
     <dl class="meta stack side-page">
       <dt>このページ</dt>
-      <dd><span class="copy-target">diawel.me/<wbr />projects/<wbr />{p.slug}</span><br /><Copy text={`https://diawel.me/projects/${p.slug}`} /></dd>
+      <dd><span class="copy-target">diawel.me/<wbr />projects/<wbr />{p.slug}</span><Copy text={`https://diawel.me/projects/${p.slug}`} /></dd>
     </dl>
   </aside>
 </div>
@@ -75,7 +75,6 @@ const { p } = Astro.props
 .meta ul{display:flex;flex-direction:column;gap:8px}
 .stack{grid-template-columns:minmax(0,1fr);gap:4px}
 .stack dd+dt{margin-top:20px}
-.side-page :global(.copy-slot){margin-left:0}
 .back{display:inline-flex;align-items:center;gap:.4em}
 .icon{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 /* ↗と同じく、題の最後の1文字とサービス名を折り返さない塊にして、サービス名だけが次の行へ落ちないようにする。
