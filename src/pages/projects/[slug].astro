@@ -41,7 +41,7 @@ const { p } = Astro.props
         {p.groups.map((g) => (
           <>
             <dt>{g.label}</dt>
-            <dd><ul>{g.items.map((i) => <li><a class="u" href={i.url}>{i.title}</a><span class="gap"> </span><span class="src">{i.service}</span></li>)}</ul></dd>
+            <dd><ul>{g.items.map((i) => <li><a class="u" href={i.url}>{Array.from(i.title).slice(0, -1).join('')}<span class="nw">{Array.from(i.title).at(-1)}<span class="src">{i.service}</span></span></a></li>)}</ul></dd>
           </>
         ))}
       </dl>
@@ -78,9 +78,10 @@ const { p } = Astro.props
 .side-page :global(.copy-slot){margin-left:0}
 .back{display:inline-flex;align-items:center;gap:.4em}
 .icon{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-/* 題とサービス名のあいだは空白で空ける（折り返したとき行頭が空かないように。margin だと空く） */
-.gap{word-spacing:.3em}
-.src{color:var(--sub);font-size:var(--fs-small);white-space:nowrap}
+/* ↗と同じく、題の最後の1文字とサービス名を折り返さない塊にして、サービス名だけが次の行へ落ちないようにする。
+   inline-block にすると、リンクの下線がサービス名に付かない */
+.nw{white-space:nowrap}
+.src{display:inline-block;margin-left:.5em;color:var(--sub);font-size:var(--fs-small)}
 .detail{display:grid;grid-template-columns:minmax(0,680px) minmax(0,1fr);column-gap:80px;align-items:start}
 .main{display:flex;flex-direction:column;gap:48px}
 .body{display:flex;flex-direction:column;gap:24px}
