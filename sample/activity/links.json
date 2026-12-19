@@ -3,5 +3,5 @@
   "https://note.com/diawel/n/n0000000000a2": { "title": "試験片を本番と同じ層の高さで刷るべきだった話", "service": "note", "published": "2026-11-30", "via": "note" },
   "https://github.com/diawel/mbp-dock": { "title": "diawel/mbp-dock", "service": "GitHub", "updated": "2026-12-01", "ref": "0000000000000000000000000000000000000000", "via": "github" },
   "https://github.com/diawel/lucimo": { "title": "diawel/lucimo", "service": "GitHub", "updated": "2026-09-20", "ref": "1111111111111111111111111111111111111111", "via": "github" },
-  "https://github.com/diawel/chronotube": { "title": "diawel/chronotube", "service": "GitHub", "updated": "2026-04-08", "ref": "2222222222222222222222222222222222222222", "via": "github" }
+  "https://github.com/diawel/sample-app": { "title": "diawel/sample-app", "service": "GitHub", "updated": "2026-04-08", "ref": "2222222222222222222222222222222222222222", "via": "github" }
 }
