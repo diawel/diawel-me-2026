@@ -2,6 +2,7 @@
 import '../styles/global.css'
 import Favicon from '../components/Favicon.astro'
 import site from '../data/site.json'
+import latinFont from '../fonts/source-sans-3-adj.woff2?url'
 interface Props { title?: string; description: string; ogp?: string }
 const { title, description, ogp = site.ogp } = Astro.props
 // 区切りは「⋮」（U+22EE）。トップは名前だけ
@@ -28,7 +29,7 @@ const canonical = new URL(Astro.url.pathname.replace(/(index)?\.html$/, ''), Ast
 <meta name="twitter:card" content="summary_large_image" />
 <link rel="alternate" type="application/rss+xml" title="Diawel" href="/rss.xml" />
 <Favicon />
-<link rel="preload" href="/fonts/source-sans-3-adj.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href={latinFont} as="font" type="font/woff2" crossorigin />
 <!-- 和文の書体は、サイトで使う文字だけに絞ったもの（scripts/fonts.mjs） -->
 <!-- ビルドの後に、名前にハッシュの入ったものへ書き換わる -->
 <link rel="preload" href="/fonts/biz-400.woff2" as="font" type="font/woff2" crossorigin />

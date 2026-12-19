@@ -4,7 +4,6 @@
 /rss.xml
   Content-Type: application/rss+xml; charset=utf-8
 # 名前に中身のハッシュが入ったものは、取り直さない（毎回の問い合わせを待つ間、字が仮の書体で出てしまう）。
-# source-sans-3-adj.woff2 はハッシュなしなので、作り直したら名前を変えること
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 /fonts/*

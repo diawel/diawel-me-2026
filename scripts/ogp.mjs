@@ -49,7 +49,7 @@ export function renderOgp(html, dir, name) {
     fs.mkdirSync(dir, { recursive: true })
     const tmp = path.join(dir, `.${name}.html`)
     // 書体はこのマシンのファイルを指す（場所はマシンごとに違うので、ハッシュの後で入れる）。和文は絞らずに元の書体をそのまま使う
-    const pub = pathToFileURL(path.join(repo, 'public')).href
+    const pub = pathToFileURL(path.join(repo, 'src')).href
     const biz = (w, f) => `@font-face{font-family:'BIZ UDPGothic';font-weight:${w};src:url(${pathToFileURL(path.join(repo, 'scripts/fonts/biz', f)).href}) format('truetype')}`
     fs.writeFileSync(tmp, html.replace('/*FONTS*/', biz(400, 'BIZUDPGothic-Regular.ttf') + biz(700, 'BIZUDPGothic-Bold.ttf')).replaceAll('url(/fonts/', `url(${pub}/fonts/`))
     // virtual-time-budget：Webフォントを読み終えるまで待ってから撮る
