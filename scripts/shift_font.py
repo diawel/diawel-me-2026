@@ -15,6 +15,13 @@ for name in t.getGlyphOrder():
     if gl.numberOfContours > 0:   # 単純な字形だけ動かす。合成字形は部品が動くのでそのまま
         gl.coordinates.translate((0, dy))
         gl.recalcBounds(g)
+# 手を加えた版は、予約名「Source」を名乗れない（OFL 1.1 の条件3）。著作権表示（0）と商標（7）はそのまま残し、ライセンスの文（13）を入れる
+nm = t['name']
+for r in nm.names:
+    if r.nameID not in (0, 7):
+        r.string = str(r).replace('Source Sans 3', 'Diawel Sans').replace('SourceSans3', 'DiawelSans')
+nm.setName('This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org', 13, 3, 1, 0x409)
+assert not [r for r in nm.names if r.nameID not in (0, 7) and 'Source' in str(r)]
 t.flavor = 'woff2'
 t.save(dst)
 print(dst, f'size-adjust {s*100:.1f}%', 'dy', dy)

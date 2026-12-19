@@ -21,9 +21,9 @@ const mark = `<svg class="tr" width="55" height="55" viewBox="0 0 55 55">${markC
 const page = (body) => `<!doctype html><html lang="ja"><head><meta charset="utf-8">
 <style>
 /*FONTS*/
-@font-face{font-family:'Source Sans 3 adj';font-weight:200 900;src:url(/fonts/source-sans-3-adj.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;size-adjust:123.5%}
+@font-face{font-family:'Diawel Sans';font-weight:200 900;src:url(/fonts/diawel-sans.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;size-adjust:123.5%}
 html,body{margin:0}
-body{width:1200px;height:630px;overflow:hidden;background:#f2f2f2;position:relative;color:#121212;font-family:'Source Sans 3 adj','BIZ UDPGothic',sans-serif;font-weight:375;line-height:1.6;-webkit-font-smoothing:antialiased}
+body{width:1200px;height:630px;overflow:hidden;background:#f2f2f2;position:relative;color:#121212;font-family:'Diawel Sans','BIZ UDPGothic',sans-serif;font-weight:375;line-height:1.6;-webkit-font-smoothing:antialiased}
 p{margin:0}
 .logo{display:block;width:auto;fill:currentColor}
 .tr{position:absolute;right:96px;top:96px}

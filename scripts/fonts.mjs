@@ -15,7 +15,7 @@ for (let c = 0x20; c < 0x7f; c++) ASCII += String.fromCharCode(c) // いつも�
 
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]))
 const uniq = (s) => [...new Set([...ASCII, ...s])].filter((c) => c >= ' ').join('')
-const subset = (w, text) => subsetFont(fs.readFileSync(path.join(repo, 'scripts/fonts/biz', WEIGHTS[w])), text, { targetFormat: 'woff2' })
+const subset = (w, text) => subsetFont(fs.readFileSync(path.join(repo, 'scripts/fonts/biz', WEIGHTS[w])), text, { targetFormat: 'woff2', preserveNameIds: [13, 14] }) // ライセンスの文とURLを残す（OFL 1.1 の条件2。既定では落ちる）
 
 export const DEV_FONTS = { 400: '/fonts/biz-400.woff2', 700: '/fonts/biz-700.woff2' }
 
@@ -27,7 +27,7 @@ export async function devFonts(data, publicDir) {
 }
 
 // 欧文の書体（Source Sans）が受け持つ範囲。global.css の unicode-range から読む。ここは和文の書体に入れない
-const LATIN = fs.readFileSync(path.join(repo, 'src/styles/global.css'), 'utf8').match(/Source Sans 3 adj[^}]*unicode-range:([^;}]+)/)[1].split(',').map((r) => r.trim().slice(2).split('-').map((h) => parseInt(h, 16)))
+const LATIN = fs.readFileSync(path.join(repo, 'src/styles/global.css'), 'utf8').match(/Diawel Sans[^}]*unicode-range:([^;}]+)/)[1].split(',').map((r) => r.trim().slice(2).split('-').map((h) => parseInt(h, 16)))
 const latin = (c) => LATIN.some(([a, b = a]) => c.codePointAt(0) >= a && c.codePointAt(0) <= b)
 
 export async function finalizeFonts(dist) {
