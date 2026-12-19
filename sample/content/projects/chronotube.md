@@ -8,5 +8,5 @@ started: 2025-11-02
 services:
   - https://chronotube.diawel.me
 repositories:
-  - https://github.com/diawel/sample-app
+  - https://github.com/diawel/chronotube
 ---
