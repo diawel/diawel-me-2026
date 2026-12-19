@@ -22,6 +22,7 @@ export const DEV_FONTS = { 400: '/fonts/biz-400.woff2', 700: '/fonts/biz-700.wof
 export async function devFonts(data, publicDir) {
   const src = walk(path.join(repo, 'src')).filter((f) => /\.(astro|js)$/.test(f)).map((f) => fs.readFileSync(f, 'utf8'))
   const text = uniq(JSON.stringify(data) + src.join(''))
+  fs.mkdirSync(path.join(publicDir, 'fonts'), { recursive: true })
   for (const [w, u] of Object.entries(DEV_FONTS)) fs.writeFileSync(path.join(publicDir, u), await subset(w, text))
 }
 
